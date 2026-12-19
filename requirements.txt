@@ -1,0 +1,18 @@
+# training / evaluation (versions used on Kaggle, 2x Tesla T4)
+torch>=2.5
+transformers==5.27.1
+peft==0.22.0
+trl==1.20.0
+accelerate
+datasets
+bitsandbytes; platform_system == "Linux"
+# data preparation
+regex
+numpy
+pyarrow
+datasketch>=2.0
+huggingface_hub
+# demo and figures
+gradio>=5
+plotly
+matplotlib

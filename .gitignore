@@ -1,0 +1,14 @@
+# data is rebuilt by the scripts; express.pk text must not be republished (see docs/DATA_CARD.md)
+data/*
+!data/eval_prompts.jsonl
+models/
+out/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.gradio/
+Semester Project.pdf
+kaggle/upload/
+logs/app.log
+logs/pip_*.log

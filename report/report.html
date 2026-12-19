@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- make the pdf: python report/build.py  (headless Chrome, A4) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bilingual Urdu–English Qwen2.5-0.5B: Continual Pre-Training and Instruction Tuning</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 13mm 15mm 14mm; }
+  :root { --ink:#0F172A; --body:#1E293B; --muted:#475569; --line:#E2E8F0; --subtle:#F8FAFC; --brand:#005F73;
+          --urdu:#0A9396; --english:#EE6C2B; --instruct:#6D5BD0; --base:#94A3B8; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 8.9pt; line-height: 1.42;
+         color: var(--body); margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ur { font-family: "Noto Nastaliq Urdu", serif; direction: rtl; unicode-bidi: isolate; line-height: 1.9; }
+  header { border-bottom: 2px solid var(--urdu); padding-bottom: 7pt; margin-bottom: 8pt; }
+  .kicker { font-size: 7.4pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--urdu); }
+  h1 { font-size: 16.5pt; line-height: 1.2; margin: 3pt 0 4pt; color: var(--ink); letter-spacing: -0.01em; }
+  .authors { font-size: 9pt; color: var(--ink); }
+  .links { font-size: 7.8pt; color: var(--muted); margin-top: 2pt; }
+  .links b { color: var(--ink); font-weight: 600; }
+  h2 { font-size: 11pt; color: var(--brand); margin: 10pt 0 3pt; padding-top: 2pt; break-after: avoid; }
+  h2 .n { color: var(--urdu); margin-right: 4pt; }
+  h3 { font-size: 9.2pt; color: var(--ink); margin: 6pt 0 2pt; break-after: avoid; }
+  p { margin: 2.5pt 0 4pt; text-align: left; }
+  ul { margin: 2pt 0 4pt; padding-left: 14pt; } li { margin: 1pt 0; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 7.6pt; background: var(--subtle); padding: 0 2pt; border-radius: 2pt; }
+  b, strong { color: var(--ink); font-weight: 600; }
+  .glance { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 6pt 0 4pt; }
+  .tile { border: 1px solid var(--line); border-radius: 6pt; padding: 6pt 8pt; background: #fff; }
+  .tile .v { font-size: 13.5pt; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+  .tile .l { font-size: 7.5pt; color: var(--muted); line-height: 1.3; margin-top: 1pt; }
+  .tile.hero { border-color: var(--urdu); background: #F0FAFA; }
+  .plain { border-left: 3px solid var(--urdu); background: #F0FAFA; padding: 4pt 8pt; margin: 5pt 0; border-radius: 0 4pt 4pt 0; font-size: 8.4pt; }
+  .plain::before { content: "In plain words · "; font-weight: 700; color: var(--brand); }
+  .answer { border: 1px solid var(--urdu); border-radius: 6pt; padding: 5pt 9pt; margin: 5pt 0; background: #fff; }
+  .answer::before { content: "Answer"; display: block; font-size: 7.2pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--urdu); margin-bottom: 1pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.9pt; margin: 3pt 0 2pt; break-inside: avoid; }
+  th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1.2px solid var(--ink); padding: 2.5pt 4pt; }
+  td { border-bottom: 1px solid var(--line); padding: 2.3pt 4pt; vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.ours td { background: #F0FAFA; font-weight: 600; color: var(--ink); }
+  .cap { font-size: 7.6pt; color: var(--muted); margin: 2pt 0 6pt; break-before: avoid; }
+  .cap b { color: var(--ink); }
+  figure { margin: 4pt 0 2pt; break-inside: avoid; } figure img { width: 100%; display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; align-items: start; }
+  .dot { display: inline-block; width: 7pt; height: 7pt; border-radius: 2pt; margin-right: 4pt; vertical-align: -0.5pt; }
+  .ex td { font-size: 7.6pt; }
+  .tag { display: inline-block; font-size: 6.8pt; font-weight: 700; padding: 0 4pt; border-radius: 3pt; background: #FEF2F2; color: #B91C1C; white-space: nowrap; }
+  .pagebreak { break-before: page; }
+  .small { font-size: 7.6pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">CS 417 Large Language Models · Semester Project · Technical Report</div>
+  <h1>Teaching a 0.5B model Urdu: continual pre-training and bilingual instruction tuning of Qwen2.5-0.5B</h1>
+  <div class="authors">Asma Imran (481920) · Fatima tuz Zahra (478087)</div>
+  <div class="links"><b>Code</b> github.com/asmaic/urdu-english-qwen-cpt-sft · <b>Models</b> huggingface.co/{HF_USER} · <b>Demo</b> <code>python app/app.py</code></div>
+</header>
+
+<!--RESULTS_GLANCE-->
+
+<h2><span class="n">1</span>Goal and pipeline</h2>
+<p>Qwen2.5-0.5B is a small open model that can run on a laptop, but it was trained mostly on English and Chinese and
+handles Urdu poorly. We adapt it into an Urdu–English assistant in two stages: <b>continual pre-training (CPT)</b> on our own Urdu
+corpus from Assignment 1, mixed with English text so the model does not forget English, and then <b>supervised fine-tuning
+(SFT)</b> on bilingual instructions in the ChatML chat format. We then measure the result against the untouched base model and
+the official Qwen2.5-0.5B-Instruct, and run two controlled experiments (Figure 1).</p>
+<figure><img src="../docs/pipeline.svg" alt="pipeline"></figure>
+<div class="cap"><b>Figure 1.</b> The pipeline. Q1 and Q2 are the two research questions; each changes one thing and keeps everything else fixed.</div>
+<div class="plain">A language model learns by guessing the next word of real text. CPT lets it read millions more Urdu words, so it
+gets better at Urdu. SFT then shows it thousands of example conversations, so it learns to answer questions instead of just
+continuing text, and to answer in the language it was asked in.</div>
+
+<h2><span class="n">2</span>Data (Stage 1)</h2>
+<h3>CPT corpus: Assignment 1, cleaned again</h3>
+<p>We start from the Assignment 1 training split (316,781 documents, 112.7 M words of CC-100 web text, Urdu Wikipedia and
+express.pk news we scraped ourselves), already normalized and line-deduplicated. Its data card listed what was missing, and
+<code>src/prepare_cpt.py</code> adds exactly those steps (Table 1). Near-duplicate removal (MinHash LSH, 5-word shingles, Jaccard ≥ 0.8)
+dropped only 395 documents (0.12%), because Assignment 1's line-level dedup had already removed most repeated text. It mattered more for
+evaluation: <b>12 validation documents had a near-copy in training</b>, and we removed them so the perplexity numbers are honest.</p>
+<div class="two">
+<div>
+<table>
+  <tr><th>Cleaning step</th><th class="n">Removed</th></tr>
+  <tr><td>HTML tags and entities</td><td class="n">25.6 k chars</td></tr>
+  <tr><td>URLs and e-mail addresses</td><td class="n">113.0 k chars</td></tr>
+  <tr><td>Malformed Unicode (U+FFFD, private-use)</td><td class="n">6.3 k chars</td></tr>
+  <tr><td>Noise runs (<code>-----</code>, <code>!!!!!</code>, repeated <code>۔</code>) cut to 3</td><td class="n">62.1 k chars</td></tr>
+  <tr><td>Short / non-Urdu documents</td><td class="n">274 docs</td></tr>
+  <tr><td>Near-duplicate documents</td><td class="n">395 docs</td></tr>
+  <tr><td>Contaminated validation documents</td><td class="n">12 docs</td></tr>
+</table>
+<div class="cap"><b>Table 1.</b> New cleaning on top of Assignment 1. Kept: 316,112 documents, 533.2 M characters.</div>
+</div>
+<div>
+<table>
+  <tr><th>CPT run</th><th class="n">Urdu</th><th class="n">English</th><th>Role</th></tr>
+  <tr class="ours"><td>cpt-75</td><td class="n">9 M</td><td class="n">3 M</td><td>main (25% replay)</td></tr>
+  <tr><td>cpt-100</td><td class="n">12 M</td><td class="n">0</td><td>Q1: no replay</td></tr>
+  <tr><td>cpt-50</td><td class="n">6 M</td><td class="n">6 M</td><td>Q1: heavy replay</td></tr>
+</table>
+<div class="cap"><b>Table 2.</b> The three CPT mixes, in tokens. Total budget is fixed at 12 M tokens; English comes from FineWeb-Edu
+(32,654 documents; a disjoint 1,000 are held out for English perplexity).</div>
+</div>
+</div>
+<p><b>Tokenizer.</b> Qwen's tokenizer needs <b>3.12 tokens per Urdu word</b> but only 1.36 per English word, so the same sentence costs it 2.3× more
+compute and context in Urdu. Our Assignment 1 tokenizer needed 1.16. We kept Qwen's tokenizer anyway: new vocabulary
+would start with untrained embeddings, and 12 M tokens are far too few to learn them. This cost is one reason small multilingual models are weak in Urdu.</p>
+
+<h3>SFT data and evaluation set</h3>
+<p><code>src/prepare_sft.py</code> builds <b>21,420 training conversations</b> (437 held out for validation), 55% in Urdu: native Urdu instructions
+from <i>urdu-instruct</i> over seven task types (7,453), human-written Aya Urdu (534), machine-translated Urdu Alpaca (2,936), BBC Urdu
+summaries from XL-Sum (1,472), English Alpaca-cleaned (5,872), Aya English (1,353), XL-Sum English (982) and FLORES-200 <i>dev</i>
+translations in both directions (1,950). 1,131 conversations have two turns to teach turn-taking. All Urdu goes through the Assignment 1
+normalizer, the English labels in urdu-instruct's answers ("Reasoning:", "Answer:") are replaced with Urdu ones so the model is not taught to switch
+language mid-answer, and anything that overlaps the evaluation set is removed (one Alpaca question).
+The <b>evaluation set</b> has 60 prompts: 10 per cell of {QA, summarization, translation} × {Urdu, English}. QA questions and references are
+written by us; summarization uses the XL-Sum <i>test</i> split and translation the FLORES-200 <i>devtest</i> split, neither of which is in training.</p>
+
+<h2><span class="n">3</span>Training (Stages 2 and 3)</h2>
+<table>
+  <tr><th></th><th>CPT (each of 3 runs)</th><th>SFT (each of 2 runs)</th></tr>
+  <tr><td>Objective</td><td>next-token prediction on raw text</td><td>next-token loss on assistant tokens only (TRL <code>assistant_only_loss</code>)</td></tr>
+  <tr><td>Starting point</td><td>Qwen/Qwen2.5-0.5B (base)</td><td>merged cpt-75 model, <i>or</i> the base model (Q2)</td></tr>
+  <tr><td>Data</td><td>12 M tokens, 1,024-token blocks, 1 pass</td><td>21,420 ChatML conversations ≤ 1,536 tokens, 2 epochs</td></tr>
+  <tr><td>LoRA</td><td colspan="2">rank 64, α 128, dropout 0.05, all linear layers: 35.2 M trainable parameters (7.1% of 494 M)</td></tr>
+  <tr><td>Optimizer</td><td colspan="2">AdamW, learning rate 2e-4, cosine schedule, 3% warm-up, gradient clipping 1.0, effective batch 32 sequences, fp16, gradient checkpointing, seed 42</td></tr>
+  <tr><td>Hardware</td><td colspan="2">Kaggle, 2× NVIDIA T4 (16 GB): one run per GPU in parallel; <!--TIMES--></td></tr>
+</table>
+<div class="cap"><b>Table 3.</b> Hyperparameters. Both SFT runs use identical data, settings and seed, so the only difference is the starting model.</div>
+<p><b>Why these choices.</b> LoRA trains a small add-on to every linear layer instead of all 494 M weights. It fits a free 16 GB GPU, and it changes the
+model less, which also helps against forgetting. A high learning rate for LoRA (2e-4) and a single pass over the CPT data follow common
+practice for small adaptation budgets. SFT conversations that are too long are dropped rather than cut, so the model never learns from a
+half-finished answer. After each stage the LoRA weights are merged into the model, so SFT starts from a plain checkpoint.</p>
+
+<!--RESULTS_BODY-->
+
+</body>
+</html>
