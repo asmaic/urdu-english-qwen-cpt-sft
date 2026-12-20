@@ -1,0 +1,122 @@
+{
+ "1": [
+  "instruct",
+  "qa-en-08"
+ ],
+ "2": [
+  "sft-direct",
+  "tr-ur2en-01"
+ ],
+ "3": [
+  "base",
+  "sum-ur-02"
+ ],
+ "4": [
+  "instruct-own-prompt",
+  "qa-ur-00"
+ ],
+ "5": [
+  "instruct",
+  "qa-en-00"
+ ],
+ "6": [
+  "sft-direct",
+  "qa-ur-03"
+ ],
+ "7": [
+  "sft-cpt75",
+  "tr-ur2en-00"
+ ],
+ "8": [
+  "sft-direct",
+  "qa-en-01"
+ ],
+ "9": [
+  "sft-cpt75",
+  "qa-ur-04"
+ ],
+ "10": [
+  "instruct",
+  "tr-en2ur-07"
+ ],
+ "11": [
+  "base",
+  "tr-en2ur-08"
+ ],
+ "12": [
+  "sft-direct",
+  "qa-en-09"
+ ],
+ "13": [
+  "base",
+  "qa-ur-04"
+ ],
+ "14": [
+  "sft-cpt75",
+  "qa-ur-09"
+ ],
+ "15": [
+  "sft-cpt75",
+  "tr-en2ur-01"
+ ],
+ "16": [
+  "base",
+  "qa-en-01"
+ ],
+ "17": [
+  "sft-cpt75",
+  "tr-en2ur-08"
+ ],
+ "18": [
+  "instruct-own-prompt",
+  "qa-ur-06"
+ ],
+ "19": [
+  "instruct",
+  "tr-ur2en-07"
+ ],
+ "20": [
+  "base",
+  "tr-ur2en-02"
+ ],
+ "21": [
+  "instruct-own-prompt",
+  "tr-en2ur-02"
+ ],
+ "22": [
+  "base",
+  "qa-ur-05"
+ ],
+ "23": [
+  "base",
+  "qa-ur-01"
+ ],
+ "24": [
+  "base",
+  "qa-ur-03"
+ ],
+ "25": [
+  "sft-direct",
+  "sum-ur-07"
+ ],
+ "26": [
+  "base",
+  "qa-en-04"
+ ],
+ "27": [
+  "sft-cpt75",
+  "qa-ur-05"
+ ],
+ "28": [
+  "instruct",
+  "tr-ur2en-00"
+ ],
+ "29": [
+  "sft-cpt75",
+  "sum-ur-06"
+ ],
+ "30": [
+  "sft-direct",
+  "sum-ur-00"
+ ]
+}

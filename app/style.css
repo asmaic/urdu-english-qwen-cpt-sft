@@ -69,3 +69,15 @@ table.res tr:last-child td { border-bottom: none; }
 .g-def { color: var(--muted); font-size: 14px; line-height: 1.55; }
 button.secondary { border: 1px solid var(--line) !important; font-weight: 500 !important; }
 .lang-badge.arabic { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+/* failure-case card on the Results tab */
+.bug{display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:16px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;padding:18px 20px;margin:14px 0}
+.bug h4{margin:2px 0 6px;font-size:16px;color:#0F172A}
+.bug p{margin:0;color:#475569;font-size:14px;line-height:1.55}
+.bug .eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B91C1C}
+.bug-col{border-left:1px solid #E2E8F0;padding-left:16px}
+.bug-col .cap{font-size:12px;font-weight:600;color:#475569;margin-bottom:6px}
+.bug-stat{margin-bottom:10px}.bug-stat .v{font-size:24px;font-weight:700;color:#B91C1C;letter-spacing:-.02em}
+.bug-col.fixed .bug-stat .v{color:#005F73}
+.bug-stat .l{font-size:12px;color:#475569}
+@media (max-width:800px){.bug{grid-template-columns:1fr}.bug-col{border-left:none;padding-left:0}}
+.ex-card .bidi{max-height:340px;overflow-y:auto;padding-right:6px}

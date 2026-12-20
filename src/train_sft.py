@@ -61,13 +61,22 @@ def main():
                          processing_class=tok,
                          peft_config=LoraConfig(r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05,
                                                 target_modules="all-linear", task_type="CAUSAL_LM"))
+    # In the base model the <|im_start|>/<|im_end|> embedding rows were never trained: they are identical to dozens of
+    # other unused rows, and the output layer shares them (tied weights), so <|im_end|> ties with those rows, can never win
+    # a greedy decode, and the model never stops. LoRA cannot change that, so we also train these two rows (and only them).
+    emb = trainer.model.get_input_embeddings().weight
+    assert emb is trainer.model.get_output_embeddings().weight, "expected tied input/output embeddings"
+    rows = torch.zeros(emb.shape[0], 1, device=emb.device)
+    rows[tok.convert_tokens_to_ids(["<|im_start|>", "<|im_end|>"])] = 1
+    emb.requires_grad_(True)
+    emb.register_hook(lambda g: g * rows)  # all other rows get zero gradient; weight decay is 0, so they stay unchanged
     trainer.evaluate()
     t0 = time.time()
     trainer.train()
     minutes = (time.time() - t0) / 60
 
     os.makedirs(args.out, exist_ok=True)
-    trainer.model.save_pretrained(f"{args.out}/adapter")
+    trainer.model.save_pretrained(f"{args.out}/adapter", save_embedding_layers=True)  # adapter + the two trained rows
     merged = trainer.model.merge_and_unload()
     merged.generation_config.eos_token_id = [tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")]
     merged.generation_config.pad_token_id = tok.pad_token_id

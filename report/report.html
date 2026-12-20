@@ -33,7 +33,7 @@
   .tile.hero { border-color: var(--urdu); background: #F0FAFA; }
   .plain { border-left: 3px solid var(--urdu); background: #F0FAFA; padding: 4pt 8pt; margin: 5pt 0; border-radius: 0 4pt 4pt 0; font-size: 8.4pt; }
   .plain::before { content: "In plain words · "; font-weight: 700; color: var(--brand); }
-  .answer { border: 1px solid var(--urdu); border-radius: 6pt; padding: 5pt 9pt; margin: 5pt 0; background: #fff; }
+  .answer { break-inside: avoid; border: 1px solid var(--urdu); border-radius: 6pt; padding: 5pt 9pt; margin: 5pt 0; background: #fff; }
   .answer::before { content: "Answer"; display: block; font-size: 7.2pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--urdu); margin-bottom: 1pt; }
   table { border-collapse: collapse; width: 100%; font-size: 7.9pt; margin: 3pt 0 2pt; break-inside: avoid; }
   th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1.2px solid var(--ink); padding: 2.5pt 4pt; }
@@ -46,6 +46,7 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; align-items: start; }
   .dot { display: inline-block; width: 7pt; height: 7pt; border-radius: 2pt; margin-right: 4pt; vertical-align: -0.5pt; }
   .ex td { font-size: 7.6pt; }
+  table.wide { font-size: 7.4pt; } table.wide td:first-child { white-space: nowrap; } table.wide th { padding: 2.5pt 3pt; } table.wide td { padding: 2pt 3pt; }
   .tag { display: inline-block; font-size: 6.8pt; font-weight: 700; padding: 0 4pt; border-radius: 3pt; background: #FEF2F2; color: #B91C1C; white-space: nowrap; }
   .pagebreak { break-before: page; }
   .small { font-size: 7.6pt; color: var(--muted); }
@@ -57,10 +58,16 @@
   <div class="kicker">CS 417 Large Language Models · Semester Project · Technical Report</div>
   <h1>Teaching a 0.5B model Urdu: continual pre-training and bilingual instruction tuning of Qwen2.5-0.5B</h1>
   <div class="authors">Asma Imran (481920) · Fatima tuz Zahra (478087)</div>
-  <div class="links"><b>Code</b> github.com/asmaic/urdu-english-qwen-cpt-sft · <b>Models</b> huggingface.co/{HF_USER} · <b>Demo</b> <code>python app/app.py</code></div>
+  <div class="links"><b>Code</b> github.com/asmaic/urdu-english-qwen-cpt-sft · <b>Models</b> huggingface.co/asmaimran · <b>Demo</b> <code>python app/app.py</code></div>
 </header>
 
-<!--RESULTS_GLANCE-->
+<div class="glance">
+  <div class="tile hero"><div class="v">13.4 → 5.8</div><div class="l">Urdu perplexity, base model → after CPT (57% lower)</div></div>
+  <div class="tile"><div class="v">14.4 → 14.4</div><div class="l">English perplexity with 25% English replay (16.0 without it)</div></div>
+  <div class="tile"><div class="v">2.69 / 5</div><div class="l">judge score of our assistant; Qwen-Instruct 2.11 at its best</div></div>
+  <div class="tile"><div class="v">98%</div><div class="l">answers in the user's language; Qwen-Instruct 62–88%</div></div>
+</div>
+
 
 <h2><span class="n">1</span>Goal and pipeline</h2>
 <p>Qwen2.5-0.5B is a small open model that can run on a laptop, but it was trained mostly on English and Chinese and
@@ -128,7 +135,7 @@ written by us; summarization uses the XL-Sum <i>test</i> split and translation t
   <tr><td>Data</td><td>12 M tokens, 1,024-token blocks, 1 pass</td><td>21,420 ChatML conversations ≤ 1,536 tokens, 2 epochs</td></tr>
   <tr><td>LoRA</td><td colspan="2">rank 64, α 128, dropout 0.05, all linear layers: 35.2 M trainable parameters (7.1% of 494 M)</td></tr>
   <tr><td>Optimizer</td><td colspan="2">AdamW, learning rate 2e-4, cosine schedule, 3% warm-up, gradient clipping 1.0, effective batch 32 sequences, fp16, gradient checkpointing, seed 42</td></tr>
-  <tr><td>Hardware</td><td colspan="2">Kaggle, 2× NVIDIA T4 (16 GB): one run per GPU in parallel; <!--TIMES--></td></tr>
+  <tr><td>Hardware</td><td colspan="2">Kaggle, 2× NVIDIA T4 (16 GB): one run per GPU in parallel; 135 min per CPT run, 197 min per SFT run</td></tr>
 </table>
 <div class="cap"><b>Table 3.</b> Hyperparameters. Both SFT runs use identical data, settings and seed, so the only difference is the starting model.</div>
 <p><b>Why these choices.</b> LoRA trains a small add-on to every linear layer instead of all 494 M weights. It fits a free 16 GB GPU, and it changes the
@@ -136,7 +143,124 @@ model less, which also helps against forgetting. A high learning rate for LoRA (
 practice for small adaptation budgets. SFT conversations that are too long are dropped rather than cut, so the model never learns from a
 half-finished answer. After each stage the LoRA weights are merged into the model, so SFT starts from a plain checkpoint.</p>
 
-<!--RESULTS_BODY-->
+<h2><span class="n">4</span>Results (Stage 4)</h2>
+<p>We compare the base model, the official Qwen2.5-0.5B-Instruct, our three CPT checkpoints and our two SFT models. Perplexity is measured on
+held-out text (256 blocks of 1,024 tokens per language), ARC-Easy on all 2,376 test questions, and answer quality by an LLM judge
+(Qwen3-14B, 4-bit) that scores each of the 60 evaluation answers from 1 to 5 for correctness, fluency and instruction following, given the reference
+answer. Every model answers with greedy decoding and the same settings.</p>
+<p><b>A fair baseline.</b> All models first got our bilingual system prompt. That prompt mentions Urdu, and Qwen-Instruct, which never saw it in training,
+then answered 23 of our 30 English prompts in Urdu or Persian. To be fair to it we also ran Instruct with its own default system prompt
+(<i>"You are Qwen, created by Alibaba Cloud…"</i>) and report both. The second setting is its best, so that is the one we compare against.</p>
+<table class="wide">
+  <tr><th>Model</th><th class="n">Urdu PPL ↓</th><th class="n">English PPL ↓</th><th class="n">ARC-Easy ↑</th><th class="n">Judge /5 ↑</th><th class="n">Correct</th><th class="n">Fluent</th><th class="n">Follows</th><th class="n">Right lang.</th><th class="n">Ends itself</th></tr>
+  <tr><td>Qwen2.5-0.5B (base)</td><td class="n">13.4</td><td class="n">14.4</td><td class="n">58.6%</td><td class="n">1.81</td><td class="n">1.67</td><td class="n">2.12</td><td class="n">1.63</td><td class="n">65%</td><td class="n">30%</td></tr>
+  <tr><td>Qwen-Instruct, our prompt</td><td class="n" rowspan="2">14.4</td><td class="n" rowspan="2">15.2</td><td class="n" rowspan="2">59.3%</td><td class="n">1.52</td><td class="n">1.45</td><td class="n">1.70</td><td class="n">1.42</td><td class="n">62%</td><td class="n">68%</td></tr>
+  <tr><td>Qwen-Instruct, its own prompt</td><td class="n">2.11</td><td class="n">1.87</td><td class="n">2.48</td><td class="n">1.97</td><td class="n">88%</td><td class="n">65%</td></tr>
+  <tr><td>CPT 50 / 75 / 100% Urdu</td><td class="n">6.2/5.8/5.5</td><td class="n">14.3/14.4/16.0</td><td class="n">62.3/62.5/58.4%</td><td class="n" colspan="6" style="text-align:center;color:var(--muted)">not chat models: not judged</td></tr>
+  <tr><td>Direct SFT (no CPT)</td><td class="n">8.4</td><td class="n">16.5</td><td class="n">64.9%</td><td class="n">2.61</td><td class="n">1.82</td><td class="n">3.70</td><td class="n">2.32</td><td class="n">98%</td><td class="n">97%</td></tr>
+  <tr class="ours"><td>CPT → SFT (ours)</td><td class="n">6.5</td><td class="n">16.5</td><td class="n">64.9%</td><td class="n">2.69</td><td class="n">1.93</td><td class="n">3.67</td><td class="n">2.47</td><td class="n">98%</td><td class="n">97%</td></tr>
+</table>
+<div class="cap"><b>Table 4.</b> All results. "Right lang.": answer in the language the prompt asks for. "Ends itself": the answer finished with <code>&lt;|im_end|&gt;</code> before the 384-token limit.
+Every number is in <code>results/summary.json</code>; every answer and every judge verdict is in <code>results/</code> and in the demo's Results tab.</div>
+<figure><img src="figures/judge_by_task.png" alt="judge scores by task"></figure>
+<div class="cap"><b>Figure 5.</b> Judge scores by task. The hatched bar is the same Instruct model given its own system prompt.</div>
+<p><b>What the numbers say.</b> CPT cuts Urdu perplexity by more than half. After instruction tuning, both of our models clearly beat the base model and
+Qwen-Instruct: against Instruct at its best, our model scores 0.58 points higher (paired bootstrap 95% CI [+0.28, +0.90]) and wins 40 of the
+60 prompts, losing 14. The gap is largest on Urdu prompts (+0.97, CI [+0.59, +1.38], 25 wins and 2 losses out of 30) and on translation, where
+Qwen-Instruct scores barely above the minimum. Our models answer in the user's language 59 times out of 60. English perplexity on raw web text
+rises after SFT (14.4 → 16.5), but it rises the same amount for direct SFT, which saw no Urdu CPT, and ARC-Easy accuracy goes <i>up</i> to 64.9%. So this is
+SFT moving the model toward chat-style text, not Urdu training erasing English.</p>
+<div class="plain">On a 1–5 scale, 2.7 is still a weak assistant: a 0.5-billion-parameter model often states wrong facts fluently (correctness 1.9,
+fluency 3.7). The project's claim is relative: the same small model reads Urdu far better after CPT, and answers in the right language and format after SFT.</div>
+
+<h2><span class="n">5</span>The two research questions</h2>
+<h3>Q1 · Does more Urdu in the CPT mix improve Urdu at the expense of English?</h3>
+<figure><img src="figures/q1_tradeoff.png" alt="Q1 trade-off"></figure>
+<div class="cap"><b>Figure 3.</b> The three CPT runs see the same 12 M tokens; only the Urdu share changes. Dashed line: the base model before CPT.
+Perplexity on 256 held-out blocks of 1,024 tokens per language; ARC-Easy on all 2,376 test questions.</div>
+<figure><img src="figures/cpt_loss.png" alt="CPT validation loss"></figure>
+<div class="cap"><b>Figure 4.</b> Validation loss during CPT, measured every 40 steps on 48 held-out blocks per language.</div>
+<div class="answer">Yes, but the cost is not linear. Going from 50% to 100% Urdu lowers Urdu perplexity only a little more
+(6.2 → 5.8 → 5.5), and all three mixes are far below the base model's 13.4. English is flat as long as some English is replayed
+(14.3 and 14.4 against 14.4 for the base model), and it only breaks without replay: at 100% Urdu, English perplexity rises 11% to 16.0 and
+ARC-Easy accuracy falls from 62.5% to 58.4%. Figure 4 shows this as it happens: the 100% run's English loss climbs from the first evaluation,
+while the 50% and 75% runs stay flat. A 25% replay buffer buys back all of the English for 0.27 points of Urdu perplexity, so we
+used the 75% model for SFT.</div>
+<p>One result we did not expect: both runs with English replay score <i>higher</i> on ARC-Easy than the base model (62.3% and 62.5% against 58.6%).
+The replay text is FineWeb-Edu, which is educational web text, close in style to school science questions, so the English part of the mix probably
+works as a little extra science reading. We cannot separate this from the Urdu part with three runs, so we report it as an observation, not a finding.</p>
+<h3>Q2 · Does CPT → SFT beat SFT directly on the base model?</h3>
+<div class="two">
+<div>
+<p>Both SFT runs used the same data, settings and seed; only the starting model differs. Starting from the CPT model gives a lower SFT
+validation loss from the second evaluation on (Figure 6; 1.214 against 1.247 at the end) and a 23% lower Urdu perplexity after SFT (6.5 against 8.4), at no
+cost in English (both 16.5 perplexity and 64.9% on ARC-Easy).</p>
+<p>The judge sees a smaller difference: 2.69 against 2.61 overall, 2.10 against 1.96 on Urdu prompts and 2.22 against 2.02 on translation, with
+English the same (3.28 and 3.27). Prompt by prompt, CPT → SFT wins 19, ties 25 and loses 16, and the 95% confidence interval of the difference,
+[−0.11, +0.27], includes zero.</p>
+</div>
+<div>
+<figure><img src="figures/sft_loss.png" alt="SFT loss"></figure>
+<div class="cap"><b>Figure 6.</b> SFT loss on assistant tokens. Faint: training loss every 5 steps (its saw-tooth comes from length-grouped batches); bold: validation loss.</div>
+</div>
+</div>
+<div class="answer">For Urdu language modelling, clearly yes: the CPT-first model models Urdu text much better (perplexity 6.5 against 8.4).
+For answer quality the direction is the same (better on Urdu prompts and on translation, never worse on English), but with 60 prompts the gain is
+within noise. A likely reason is that our SFT data already contains 11,857 Urdu conversations, which teaches much of the same Urdu, and that CPT
+improves the language more than the knowledge: correctness is the weakest score for every model.</div>
+
+<h2><span class="n">6</span>Failure analysis</h2>
+<h3>The model that never stopped talking (found and fixed)</h3>
+<p>Our first two SFT runs finished training normally, yet 59 of 60 answers ran until the 384-token limit. A chat model ends its turn by writing
+<code>&lt;|im_end|&gt;</code>. In the base Qwen2.5-0.5B, the embedding row of that token was never trained: it is identical (cosine similarity 1.00) to dozens of other
+unused rows. This model shares one matrix for reading and writing tokens (tied embeddings), so <code>&lt;|im_end|&gt;</code> always tied with those rows and could never be
+the most likely next token. LoRA only adds to the linear layers and never touches that matrix, so no amount of SFT could fix it. In the Instruct
+model the row is trained, and after a finished answer it predicts <code>&lt;|im_end|&gt;</code> with probability 0.97.
+The fix makes exactly two rows of the embedding matrix trainable, those of <code>&lt;|im_start|&gt;</code> and <code>&lt;|im_end|&gt;</code> (1,792 extra parameters),
+by masking the gradient of all other rows. We checked it on a 50-step run before retraining both models.</p>
+<table>
+  <tr><th></th><th class="n">Ends on its own</th><th class="n">Right language</th><th class="n">Judge /5</th></tr>
+  <tr><td>CPT → SFT, first run (LoRA only)</td><td class="n">2%</td><td class="n">88%</td><td class="n">1.79</td></tr>
+  <tr class="ours"><td>CPT → SFT, with the two chat-token rows trained</td><td class="n">97%</td><td class="n">98%</td><td class="n">2.69</td></tr>
+</table>
+<div class="cap"><b>Table 5.</b> Same data, settings and seed; only the two embedding rows differ. The first runs are kept in <code>results/session1/</code>.</div>
+
+<h3>Other failures, from the evaluation answers</h3>
+<table class="ex">
+  <tr><th style="width:22%">Prompt</th><th style="width:30%">Answer</th><th>What went wrong</th></tr>
+  <tr><td><span class="ur">پاکستان کا قومی شاعر کون ہے؟</span> (Who is Pakistan's national poet?)</td><td>Ours: <span class="ur">پاکستان کا قومی شاعر محمد علی جناح ہیں۔</span> (…is Muhammad Ali Jinnah), book "Election"</td>
+      <td><span class="tag">hallucination</span> Fluent, well-formed Urdu with a confident wrong fact. Both SFT models make this exact mistake: the national poet is Allama Iqbal.</td></tr>
+  <tr><td>A 450-rupee book with a 20% discount: the price?</td><td>Direct SFT: <span class="ur">جواب: 90 روپے</span>. Ours: 450 × 0.2 = 90, 450 − 90 = 360</td>
+      <td><span class="tag">reasoning</span> Direct SFT stops after the first step and gives the discount as the price; the CPT model completes the calculation (judge 3.3 against 5.0).</td></tr>
+  <tr><td>Translate into English: <i>singer Steven Tyler fell off the stage on 5 August…</i></td><td>"After being arrested on August 5 at St Paul's Square…"</td>
+      <td><span class="tag">invented content</span> Keeps the date, drops everything else and writes a new story. Long FLORES sentences are the hardest task for every model.</td></tr>
+  <tr><td>Translate into Urdu: <i>They all ran back from where the accident had happened.</i></td><td>Qwen-Instruct: <span class="ur">همه اینکا یادت کرده تا آسیب را پیدا کردند.</span></td>
+      <td><span class="tag">wrong language</span> Persian, not Urdu: the two share a script, and the small Instruct model mixes them up. Our langid check tells them apart.</td></tr>
+  <tr><td>At what temperature does water boil at sea level? (Urdu)</td><td>Direct SFT: "about 25 °C"</td>
+      <td><span class="tag">judge leniency</span> A plainly wrong answer got 3.3/5, mostly for fluency. The judge's overall score is the mean of three criteria, so fluent wrong answers are over-rewarded.</td></tr>
+</table>
+<div class="cap"><b>Table 6.</b> Typical failures. The base model's failures are of a different kind: endless repetition (<span class="ur">ہیں ہیں ہیں</span>…), answers in Punjabi script, and writing
+the next "user" turn itself, because it was never taught to stop.</div>
+
+<h2><span class="n">7</span>Limitations and next steps</h2>
+<ul>
+  <li><b>The judge.</b> Qwen3-14B is from the same family as the models it grades, and we saw it reward fluent wrong answers. References in the
+  prompt reduce both problems but do not remove them. We prepared a blind sheet of 30 random answers (<code>results/human_check.csv</code>, model names
+  hidden) to measure how often our own scores agree with the judge's.</li>
+  <li><b>Small numbers.</b> 60 prompts and one training seed give wide confidence intervals; the Q2 answer-quality difference is not significant.</li>
+  <li><b>Small budget.</b> 12 M CPT tokens, a few hours on free GPUs. Qwen's tokenizer needs 3.1 tokens per Urdu word, so the same budget buys
+  less Urdu than English, and a 0.5B model has little room for facts: correctness stays below 2/5.</li>
+  <li><b>Next steps.</b> More CPT tokens and a larger model (1.5B), adding Urdu tokens to the vocabulary, a factuality-focused SFT set, and a larger
+  human-checked evaluation.</li>
+</ul>
+
+<h2><span class="n">8</span>Reproducibility and contributions</h2>
+<p>All code, the evaluation set, every model answer and judge verdict, and the training logs are in the repository; seeds are fixed at 42.
+The GPU work ran as Kaggle notebooks on 2× T4: session 1 (<code>kaggle/pipeline</code>, 8.3 h) trained all five models and evaluated them; session 2
+(<code>kaggle/sft-rerun</code>, 7.4 h over two runs) retrained both SFT models with the fix. Each CPT run took 135 minutes and each SFT run 197.
+<b>Asma Imran:</b> data pipeline, training, evaluation, demo and dashboard, report. <b>Fatima tuz Zahra:</b> documentation, human evaluation of the judge,
+failure analysis, presentation.</p>
+
 
 </body>
 </html>

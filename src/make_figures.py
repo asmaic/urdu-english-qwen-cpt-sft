@@ -17,6 +17,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import palette as P
+from transformers import AutoTokenizer
+
+TOK = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B")
 from langid import detect
 
 R = "results"
@@ -54,32 +57,43 @@ def curves(log):
     return dict(out)
 
 
-def summarize():
-    s = {"ppl": json.load(open(f"{R}/ppl.json"))}
-    s["q1"] = [{"model": m, "urdu_share": share, **s["ppl"][m]} for m, share in SHARES if m in s["ppl"]]
-
-    judged = load_jsonl(f"{R}/judge.jsonl")
+def judge_stats(folder):
+    judged = load_jsonl(f"{folder}/judge.jsonl")
     # language check recomputed with the current detector (it also tells Arabic apart from Urdu)
-    responses = {(g["model"], g["id"]): g["response"] for f in glob.glob(f"{R}/generations/*.jsonl") for g in load_jsonl(f)}
+    responses = {(g["model"], g["id"]): g["response"] for f in glob.glob(f"{folder}/generations/*.jsonl") for g in load_jsonl(f)}
+    judged = [j for j in judged if (j["model"], j["id"]) in responses]
     for j in judged:
         j["response_lang"] = detect(responses[(j["model"], j["id"])])
         j["lang_ok"] = j["response_lang"] == j["target"]
-    s["judge_unparsed"] = sum("overall" not in j for j in judged)
+        # an answer that used (almost) all 384 new tokens never produced <|im_end|>: it did not stop on its own
+        j["stopped"] = len(TOK(responses[(j["model"], j["id"])]).input_ids) < 375
     by_model = defaultdict(list)
     for j in judged:
         by_model[j["model"]].append(j)
-    s["judge"] = {}
+    out = {}
     for m, rows in by_model.items():
         ok = [r for r in rows if "overall" in r]
-        s["judge"][m] = {
+        out[m] = {
             "n": len(rows),
             **{k: mean(r[k] for r in ok) for k in ("overall", "correctness", "fluency", "instruction")},
             "lang_match": round(sum(r["lang_ok"] for r in rows) / len(rows), 3),
+            "stopped": round(sum(r["stopped"] for r in rows) / len(rows), 3),
             "by_task": {t: mean(r["overall"] for r in ok if r["task"] == t) for t in TASKS},
             "by_target": {l: mean(r["overall"] for r in ok if r["target"] == l) for l in ("ur", "en")},
             "lang_match_by_target": {l: round(mean(r["lang_ok"] for r in rows if r["target"] == l), 3) for l in ("ur", "en")},
             "answer_langs": {k: sum(r["response_lang"] == k for r in rows) for k in ("ur", "en", "ar", "-")},
         }
+    return out, sum("overall" not in j for j in judged)
+
+
+def summarize():
+    s = {"ppl": json.load(open(f"{R}/ppl.json"))}
+    s["q1"] = [{"model": m, "urdu_share": share, **s["ppl"][m]} for m, share in SHARES if m in s["ppl"]]
+
+    s["judge"], s["judge_unparsed"] = judge_stats(R)
+    if os.path.isdir(f"{R}/session1"):  # first SFT runs, before the <|im_end|> fix (kept for the failure analysis)
+        s1, _ = judge_stats(f"{R}/session1")
+        s["session1"] = {m: s1[m] for m in ("sft-direct", "sft-cpt75") if m in s1}
     s["loss"] = {os.path.basename(f)[10:-5]: {**curves(json.load(open(f))), "minutes": json.load(open(f))["minutes"]}
                  for f in sorted(glob.glob(f"{R}/train_log_*.json"))}
     s["data"] = {"cpt": json.load(open(f"{R}/cpt_clean_stats.json")), "sft": json.load(open(f"{R}/sft_stats.json"))}
@@ -94,25 +108,32 @@ def label_points(ax, xs, ys, fmt):
 
 
 def fig_q1(s):
-    q = s["q1"]
+    base = next(r for r in s["q1"] if r["urdu_share"] == 0)
+    q = [r for r in s["q1"] if r["urdu_share"] > 0]
     xs = [r["urdu_share"] for r in q]
-    panels = [("ppl_urdu", "Urdu perplexity (lower is better)", "{:.1f}"),
-              ("ppl_english", "English perplexity (lower is better)", "{:.1f}"),
-              ("arc_easy_acc_norm", "English ARC-Easy accuracy (higher is better)", "{:.1%}")]
-    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.4))
+    panels = [("ppl_urdu", "Urdu perplexity  ↓", "{:.1f}"),
+              ("ppl_english", "English perplexity  ↓", "{:.1f}"),
+              ("arc_easy_acc_norm", "English ARC-Easy accuracy  ↑", "{:.1%}")]
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.3))
     for ax, (k, title, fmt) in zip(axes, panels):
         ys = [r[k] for r in q]
+        ax.axhline(base[k], color=P.BASE, lw=1.2, ls="--", zorder=0)
+        ax.annotate(f"base\n{fmt.format(base[k])}", (22, base[k]), xytext=(0, 0), textcoords="offset points",
+                    ha="left", va="center", fontsize=7.5, color=P.MUTED, linespacing=1.1,
+                    bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none"))
         ax.plot(xs, ys, color=P.MUTED, lw=1.2, zorder=1)
         ax.scatter(xs, ys, c=[P.SHARE[x] for x in xs], s=46, zorder=2, edgecolors="white", linewidths=1.5)
         label_points(ax, xs, ys, fmt)
         ax.set_title(title)
-        ax.set_xticks(xs, ["base\n(no CPT)" if x == 0 else f"{x}%" for x in xs])
+        ax.set_xticks(xs, [f"{x}%" for x in xs])
+        ax.set_xlim(20, 112)
         ax.set_xlabel("Urdu share of the CPT mix")
-        lo, hi = min(ys), max(ys)
-        ax.set_ylim(lo - (hi - lo) * 0.25 - 1e-9, hi + (hi - lo) * 0.35 + 1e-9)
+        allv = ys + [base[k]]
+        lo, hi = min(allv), max(allv)
+        ax.set_ylim(lo - (hi - lo) * 0.15 - 1e-9, hi + (hi - lo) * 0.3 + 1e-9)
         if k == "arc_easy_acc_norm":
             ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
-    fig.tight_layout(w_pad=2)
+    fig.tight_layout(w_pad=1.5)
     fig.savefig(f"{FIG}/q1_tradeoff.png")
 
 
@@ -159,14 +180,17 @@ def fig_judge(s):
         label, color = P.MODELS[m]
         ys = [s["judge"][m]["by_task"][t] for t in TASKS] + [s["judge"][m]["overall"]]
         xs = [g + (i - (len(models) - 1) / 2) * w for g in range(len(groups))]
-        ax.bar(xs, ys, width=w - 0.03, color=color, label=label, edgecolor="white", linewidth=1)
+        if m in P.HATCHED:
+            ax.bar(xs, ys, width=w - 0.03, color="white", label=label, edgecolor=color, linewidth=1, hatch="////")
+        else:
+            ax.bar(xs, ys, width=w - 0.03, color=color, label=label, edgecolor="white", linewidth=1)
         for x, y in zip(xs, ys):
             ax.text(x, y + 0.05, f"{y:.2f}", ha="center", va="bottom", fontsize=7, color=P.INK)
     ax.set_xticks(range(len(groups)), ["Question answering", "Summarization", "Translation", "All 60 prompts"])
     ax.set_ylim(1, 5.4)
     ax.set_ylabel("judge score (1-5)")
     ax.set_title("LLM-as-a-Judge score by task (mean of correctness, fluency, instruction following)")
-    ax.legend(ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.14))
+    ax.legend(ncol=3, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.14))
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     fig.savefig(f"{FIG}/judge_by_task.png")
@@ -179,10 +203,11 @@ def human_check():
         return None
     import csv
     judge = {(j["model"], j["id"]): j["overall"] for j in load_jsonl(f"{R}/judge.jsonl") if "overall" in j}
+    key = json.load(open(f"{R}/human_check_key.json"))
     rows = [r for r in csv.DictReader(open(path, encoding="utf-8")) if r.get("human_score_1_to_5", "").strip()]
     if not rows:
         return None
-    pairs = [(judge[(r["model"], r["id"])], float(r["human_score_1_to_5"])) for r in rows]
+    pairs = [(judge[tuple(key[r["row"]])], float(r["human_score_1_to_5"])) for r in rows]
     within1 = sum(abs(a - b) <= 1 for a, b in pairs) / len(pairs)
     rank = lambda v: [sorted(v).index(x) + (sorted(v).count(x) - 1) / 2 for x in v]
     a, b = rank([p[0] for p in pairs]), rank([p[1] for p in pairs])
@@ -193,8 +218,8 @@ def human_check():
 
 
 def make_human_sheet(n=30, seed=1):
-    """Writes results/human_check.csv: a random sample of answers to score by hand, blind
-    (the sheet hides the judge's score and the model name is only a code at the end of the row)."""
+    """Writes results/human_check.csv: a random sample of answers to score by hand, blind. The sheet shows neither the
+    judge's score nor the model; results/human_check_key.json maps each row number back to (model, prompt id)."""
     import csv
     import random
     path = f"{R}/human_check.csv"
@@ -205,10 +230,11 @@ def make_human_sheet(n=30, seed=1):
     keys = random.Random(seed).sample(judged, n)
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["task", "prompt", "reference", "response", "human_score_1_to_5", "notes", "model", "id"])
-        for k in keys:
+        w.writerow(["row", "task", "prompt", "reference", "response", "human_score_1_to_5", "notes"])
+        for i, k in enumerate(keys, 1):
             g = gens[k]
-            w.writerow([g["task"], g["prompt"], g["reference"], g["response"], "", "", k[0], k[1]])
+            w.writerow([i, g["task"], g["prompt"], g["reference"], g["response"], "", ""])
+    json.dump({str(i): k for i, k in enumerate(keys, 1)}, open(f"{R}/human_check_key.json", "w"), indent=1)
 
 
 def main():

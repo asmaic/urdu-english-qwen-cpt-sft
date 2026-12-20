@@ -5,7 +5,26 @@ CS 417 Large Language Models, semester project · Asma Imran (481920), Fatima tu
 
 ![pipeline](docs/pipeline.svg)
 
-<!--RESULTS-->
+## Results
+
+| Model | Urdu perplexity ↓ | English perplexity ↓ | Judge score (1–5) ↑ | Answers in the user's language |
+|---|---:|---:|---:|---:|
+| Qwen2.5-0.5B (base) | 13.4 | 14.4 | 1.81 | 65% |
+| Qwen2.5-0.5B-Instruct, its own system prompt | 14.4 | 15.2 | 2.11 | 88% |
+| Direct SFT (no CPT) | 8.4 | 16.5 | 2.61 | 98% |
+| **CPT → SFT (ours)** | **6.5** | 16.5 | **2.69** | **98%** |
+
+Judge: Qwen3-14B scoring 60 bilingual prompts (QA, summarization and translation in Urdu and English) against reference answers.
+
+- **Q1, more Urdu in CPT vs English:** Urdu perplexity falls with every step up in Urdu share (6.2 → 5.8 → 5.5 for 50/75/100%), but English only
+  suffers without replay: perplexity 14.4 → 16.0 and ARC-Easy 62.5% → 58.4% at 100% Urdu. A 25% English replay buffer keeps English
+  where it was for 0.27 points of Urdu perplexity.
+- **Q2, CPT → SFT vs direct SFT:** 23% lower Urdu perplexity (6.5 vs 8.4) and a lower SFT validation loss. The judge score is also higher,
+  most of all on Urdu prompts, but with 60 prompts that difference is within noise (95% CI [−0.11, +0.27]).
+- **Bug found and fixed:** in base Qwen2.5-0.5B the `<|im_end|>` embedding is untrained, so LoRA-only SFT models never stop talking.
+  Training those two embedding rows raised the share of answers that end on their own from 2% to 97%. See the report, section 6.
+
+Full write-up: [report/report.pdf](report/report.pdf). The demo's Results tab shows every answer with its judge score.
 
 ## What is in this repository
 
@@ -23,7 +42,8 @@ CS 417 Large Language Models, semester project · Asma Imran (481920), Fatima tu
 | `src/make_figures.py` | results → `results/summary.json` and the report figures |
 | `src/push_to_hub.py` | uploads the models to the Hugging Face Hub |
 | `app/` | Gradio demo: chat, side-by-side comparison, results dashboard, plain-language explainer |
-| `kaggle/pipeline/run.py` | the exact GPU run: 5 trainings + evaluation on Kaggle's free 2× T4 |
+| `kaggle/pipeline/run.py` | GPU session 1 on Kaggle's free 2× T4: the 3 CPT runs, 2 SFT runs and the evaluation |
+| `kaggle/sft-rerun/run.py` | GPU session 2: both SFT runs again with the `<\|im_end\|>` fix (see the report, section 6), then re-evaluation |
 | `report/` | technical report (`report.pdf`, built from `report.html`) and its figures |
 | `docs/` | data card, model card, pipeline diagram |
 | `results/` | every number in the report: perplexities, all model answers, all judge scores, training logs |

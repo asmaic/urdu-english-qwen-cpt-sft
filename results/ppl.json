@@ -1,0 +1,58 @@
+{
+ "base": {
+  "ppl_urdu": 13.431897188308783,
+  "tokens_urdu": 261888,
+  "ppl_english": 14.382344536443757,
+  "tokens_english": 261888,
+  "arc_easy_acc_norm": 0.5858585858585859,
+  "arc_easy_n": 2376
+ },
+ "instruct": {
+  "ppl_urdu": 14.368786633343282,
+  "tokens_urdu": 261888,
+  "ppl_english": 15.224125379609438,
+  "tokens_english": 261888,
+  "arc_easy_acc_norm": 0.5925925925925926,
+  "arc_easy_n": 2376
+ },
+ "cpt-50": {
+  "ppl_urdu": 6.1668700885507794,
+  "tokens_urdu": 261888,
+  "ppl_english": 14.3051738229566,
+  "tokens_english": 261888,
+  "arc_easy_acc_norm": 0.622895622895623,
+  "arc_easy_n": 2376
+ },
+ "cpt-75": {
+  "ppl_urdu": 5.7613786280894095,
+  "tokens_urdu": 261888,
+  "ppl_english": 14.444634539889348,
+  "tokens_english": 261888,
+  "arc_easy_acc_norm": 0.625,
+  "arc_easy_n": 2376
+ },
+ "cpt-100": {
+  "ppl_urdu": 5.4917348039249765,
+  "tokens_urdu": 261888,
+  "ppl_english": 16.007828109563473,
+  "tokens_english": 261888,
+  "arc_easy_acc_norm": 0.5837542087542088,
+  "arc_easy_n": 2376
+ },
+ "sft-direct": {
+  "ppl_urdu": 8.431301540910354,
+  "tokens_urdu": 261888,
+  "ppl_english": 16.482259015034412,
+  "tokens_english": 261888,
+  "arc_easy_acc_norm": 0.6485690235690236,
+  "arc_easy_n": 2376
+ },
+ "sft-cpt75": {
+  "ppl_urdu": 6.511804260807791,
+  "tokens_urdu": 261888,
+  "ppl_english": 16.481220844797683,
+  "tokens_english": 261888,
+  "arc_easy_acc_norm": 0.6494107744107744,
+  "arc_easy_n": 2376
+ }
+}

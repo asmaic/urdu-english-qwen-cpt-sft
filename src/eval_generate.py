@@ -43,14 +43,16 @@ def main():
     ap.add_argument("--model", action="append", required=True, help="name=path, repeatable")
     ap.add_argument("--prompts", default="data/eval_prompts.jsonl")
     ap.add_argument("--out", default="results/generations")
+    ap.add_argument("--system", default=SYSTEM, help="system prompt (default: ours; the control run gives Qwen-Instruct its own)")
+    ap.add_argument("--device", default=None)
     args = ap.parse_args()
-    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    device = args.device or ("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
     prompts = [json.loads(l) for l in open(args.prompts, encoding="utf-8")]
     os.makedirs(args.out, exist_ok=True)
     for spec in args.model:
         name, path = spec.split("=", 1)
         tok, model = load(path, device)
-        convs = [[{"role": "system", "content": SYSTEM}, {"role": "user", "content": p["prompt"]}] for p in prompts]
+        convs = [[{"role": "system", "content": args.system}, {"role": "user", "content": p["prompt"]}] for p in prompts]
         answers = generate(model, tok, convs)
         with open(f"{args.out}/{name}.jsonl", "w", encoding="utf-8") as f:
             for p, a in zip(prompts, answers):

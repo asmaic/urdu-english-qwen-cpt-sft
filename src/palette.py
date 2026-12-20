@@ -14,10 +14,12 @@ BASE = "#94A3B8"       # untouched base model (context gray)
 
 # Urdu share of the CPT mix, light -> dark (sequential, one hue)
 SHARE = {0: BASE, 50: "#7FC8C9", 75: URDU, 100: "#005F73"}
+HATCHED = {"instruct-own-prompt"}  # same model as "instruct": same hue, texture tells them apart
 
 MODELS = {  # key -> (label, colour)
     "base": ("Qwen2.5-0.5B (base)", BASE),
-    "instruct": ("Qwen2.5-0.5B-Instruct", INSTRUCT),
+    "instruct": ("Qwen-Instruct, our system prompt", INSTRUCT),
+    "instruct-own-prompt": ("Qwen-Instruct, its own system prompt", INSTRUCT),  # control run, drawn hatched
     "sft-direct": ("Direct SFT", ENGLISH),
     "sft-cpt75": ("CPT → SFT (ours)", URDU),
 }

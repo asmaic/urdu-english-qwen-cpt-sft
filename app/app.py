@@ -20,12 +20,13 @@ import palette as P  # noqa: E402
 from chat_format import CHATML, SYSTEM  # noqa: E402
 from langid import NAMES, detect  # noqa: E402
 
-HUB_USER = os.environ.get("HF_USER", "asmaimranc")
+HUB_USER = os.environ.get("HF_USER", "asmaimran")
 MODELS = {  # label -> (local folder, hub id)
     "CPT → SFT (ours)": ("models/sft-cpt75", f"{HUB_USER}/qwen2.5-0.5b-urdu-english-cpt-sft"),
     "Direct SFT (no CPT)": ("models/sft-direct", f"{HUB_USER}/qwen2.5-0.5b-urdu-english-direct-sft"),
     "Qwen2.5-0.5B-Instruct (official)": (None, "Qwen/Qwen2.5-0.5B-Instruct"),
 }
+QWEN_SYSTEM = "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."  # Instruct's own default prompt
 OURS = "CPT → SFT (ours)"
 DEVICE = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 
@@ -57,7 +58,8 @@ def language(text):
 
 def stream(label, messages, temperature, max_tokens):
     tok, model = load(label)
-    text = tok.apply_chat_template([{"role": "system", "content": SYSTEM}] + messages, tokenize=False,
+    system = QWEN_SYSTEM if MODELS[label][0] is None else SYSTEM
+    text = tok.apply_chat_template([{"role": "system", "content": system}] + messages, tokenize=False,
                                    add_generation_prompt=True)
     enc = tok(text, return_tensors="pt").to(DEVICE)
     streamer = TextIteratorStreamer(tok, skip_prompt=True, skip_special_tokens=True)
@@ -115,19 +117,41 @@ def style(fig, height=320):
 
 
 def fig_q1(s):
-    q = s["q1"]
-    xs = ["base" if r["urdu_share"] == 0 else f'{r["urdu_share"]}% Urdu' for r in q]
+    base = next(r for r in s["q1"] if r["urdu_share"] == 0)
+    q = [r for r in s["q1"] if r["urdu_share"] > 0]
+    xs = [f'{r["urdu_share"]}% Urdu' for r in q]
     cols = [P.SHARE[r["urdu_share"]] for r in q]
     fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.08, subplot_titles=(
         "Urdu perplexity ↓", "English perplexity ↓", "English ARC-Easy accuracy ↑"))
     for c, (k, fmt) in enumerate([("ppl_urdu", ".1f"), ("ppl_english", ".1f"), ("arc_easy_acc_norm", ".1%")], 1):
         ys = [r[k] for r in q]
-        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines+markers+text", line=dict(color=P.LINE, width=2),
+        fig.add_hline(y=base[k], line=dict(color=P.BASE, width=1.5, dash="dash"), row=1, col=c)
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines+markers+text", line=dict(color=P.MUTED, width=1.5),
                                  marker=dict(size=13, color=cols, line=dict(color="white", width=2)),
-                                 text=[format(y, fmt) for y in ys], textposition="top center",
+                                 text=[format(y, fmt) for y in ys], textposition="top center", cliponaxis=False,
                                  hovertemplate="%{x}<br>%{y:" + fmt + "}<extra></extra>", showlegend=False), 1, c)
-    fig.update_annotations(font=dict(size=13, color=P.INK), x=None)
+    fig.update_annotations(font=dict(size=13, color=P.INK), selector=dict(yref="paper"))
     return style(fig, 300)
+
+
+def bug_panel(s):
+    """The first SFT runs never stopped talking; this card shows what was wrong and what the fix changed."""
+    if "session1" not in s or "sft-cpt75" not in s["judge"]:
+        return ""
+    before, after = s["session1"]["sft-cpt75"], s["judge"]["sft-cpt75"]
+    stat = lambda v, l: f'<div class="bug-stat"><div class="v">{v}</div><div class="l">{l}</div></div>'
+    return f"""<div class="bug">
+      <div class="bug-text"><div class="eyebrow">Failure we found and fixed</div>
+        <h4>The model that never stopped talking</h4>
+        <p>A chat model ends its turn by writing a special token, <code>&lt;|im_end|&gt;</code>. In the base Qwen model that
+        token was never trained: its vector is identical to dozens of unused tokens, so it could never be picked, and our
+        first fine-tuned models rambled on until the length limit. LoRA cannot fix that, so we also trained those two rows of
+        the embedding table and retrained.</p></div>
+      <div class="bug-col"><div class="cap">First run</div>{stat(f"{before['stopped']:.0%}", "answers that ended on their own")}
+        {stat(f"{before['overall']:.2f}", "judge score / 5")}</div>
+      <div class="bug-col fixed"><div class="cap">After the fix</div>{stat(f"{after['stopped']:.0%}", "answers that ended on their own")}
+        {stat(f"{after['overall']:.2f}", "judge score / 5")}</div>
+    </div>"""
 
 
 def fig_judge(s):
@@ -138,7 +162,9 @@ def fig_judge(s):
             continue
         j = s["judge"][m]
         ys = [j["by_task"][t] for t, _ in tasks] + [j["overall"]]
-        fig.add_trace(go.Bar(name=label, x=[n for _, n in tasks] + ["All 60 prompts"], y=ys, marker_color=color,
+        marker = (dict(color="white", line=dict(color=color, width=1.5), pattern=dict(shape="/", fgcolor=color, size=6))
+                  if m in P.HATCHED else dict(color=color))
+        fig.add_trace(go.Bar(name=label, x=[n for _, n in tasks] + ["All 60 prompts"], y=ys, marker=marker,
                              text=[f"{y:.2f}" for y in ys], textposition="outside",
                              hovertemplate=label + "<br>%{x}: %{y:.2f} / 5<extra></extra>"))
     fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.06, yaxis=dict(range=[1, 5.3], title="judge score (1–5)"))
@@ -157,7 +183,9 @@ def fig_loss(s):
                                      legendgroup=run, showlegend=c == 1,
                                      hovertemplate=f"{share}% Urdu<br>step %{{x}}<br>loss %{{y:.3f}}<extra></extra>"), 1, c)
     fig.update_xaxes(title="training step")
-    return style(fig, 320)
+    style(fig, 330)
+    fig.update_layout(legend=dict(orientation="h", y=1.22, x=1, xanchor="right"), margin=dict(t=80))
+    return fig
 
 
 def kpis(s):
@@ -186,12 +214,13 @@ def table(s):
         if m not in s["judge"]:
             continue
         j, p = s["judge"][m], s["ppl"].get(m, {})
-        rows += (f'<tr><td><span class="dot" style="background:{color}"></span>{label}</td>'
+        bg = f"repeating-linear-gradient(45deg,{color} 0 2px,#fff 2px 4px)" if m in P.HATCHED else color
+        rows += (f'<tr><td><span class="dot" style="background:{bg};border:1px solid {color}"></span>{label}</td>'
                  f'<td>{p.get("ppl_urdu", float("nan")):.1f}</td><td>{p.get("ppl_english", float("nan")):.1f}</td>'
                  f'<td>{j["correctness"]:.2f}</td><td>{j["fluency"]:.2f}</td><td>{j["instruction"]:.2f}</td>'
-                 f'<td><b>{j["overall"]:.2f}</b></td><td>{j["lang_match"]:.0%}</td></tr>')
+                 f'<td><b>{j["overall"]:.2f}</b></td><td>{j["lang_match"]:.0%}</td><td>{j["stopped"]:.0%}</td></tr>')
     return ('<table class="res"><thead><tr><th>Model</th><th>Urdu PPL ↓</th><th>English PPL ↓</th><th>Correct</th>'
-            '<th>Fluent</th><th>Follows instr.</th><th>Judge overall</th><th>Right language</th></tr></thead>'
+            '<th>Fluent</th><th>Follows instr.</th><th>Judge overall</th><th>Right language</th><th>Stops on its own</th></tr></thead>'
             f"<tbody>{rows}</tbody></table>")
 
 
@@ -228,7 +257,7 @@ def show_example(pid):
         j = EX["judge"].get((m, pid), {})
         score = f'{j["overall"]:.1f} / 5' if "overall" in j else "n/a"
         why = j.get("reason", "")
-        html += (f'<div class="ex-card" style="border-top:3px solid {color}"><div class="cap">{label}'
+        html += (f'<div class="ex-card" style="border-top:3px {"dashed" if m in P.HATCHED else "solid"} {color}"><div class="cap">{label}'
                  f'<span class="score">{score}</span></div><div class="bidi">{g[m] or "<i>(empty)</i>"}</div>'
                  f'<div class="why">{why}</div></div>')
     return html + "</div>"
@@ -247,7 +276,7 @@ GLOSSARY = [
     ("Catastrophic forgetting", "If the model only reads Urdu, it can lose some English. Mixing 25% English text back in (a “replay buffer”) protects it."),
     ("SFT · supervised fine-tuning", "Stage 3. We show the model thousands of example conversations so it learns to follow instructions and reply in the user's language."),
     ("LoRA", "Instead of changing all 0.5 billion numbers, we train small add-on matrices (about 7% of the size). Much cheaper, and it fits on a free GPU."),
-    ("ChatML", "A fixed format that marks who is speaking: <|im_start|>user … <|im_end|>. It teaches the model where its turn starts and stops."),
+    ("ChatML", "A fixed format that marks who is speaking: <|im_start|>user … <|im_end|>. The model ends its answer by writing <|im_end|>, so it has to learn that token too (see the bug on the Results tab)."),
     ("Perplexity (PPL)", "How “surprised” the model is by real text. Lower is better. A perplexity of 10 means the model is, on average, choosing between about 10 likely next tokens."),
     ("LLM-as-a-Judge", "A much larger AI model (Qwen3-14B) grades each answer from 1 to 5 against a reference answer, so we can compare models on 60 prompts without grading by hand."),
 ]
@@ -328,7 +357,8 @@ def build():
                     gr.HTML('<h3 class="sec">Q2 · Does CPT before SFT help? <span>LLM-as-a-Judge, 60 bilingual prompts</span></h3>')
                     gr.Plot(fig_judge(s), show_label=False)
                     gr.HTML(table(s))
-                    gr.HTML('<h3 class="sec">Q1 · Does more Urdu cost English? <span>same 12M-token budget, only the mix changes</span></h3>')
+                    gr.HTML(bug_panel(s))
+                    gr.HTML('<h3 class="sec">Q1 · Does more Urdu cost English? <span>same 12M-token budget, only the mix changes · dashed line = base model before CPT</span></h3>')
                     gr.Plot(fig_q1(s), show_label=False)
                     gr.Plot(fig_loss(s), show_label=False)
                     gr.HTML('<h3 class="sec">Read the answers yourself <span>every evaluation prompt, every model, with the judge\'s score</span></h3>')

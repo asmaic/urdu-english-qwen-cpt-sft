@@ -28,7 +28,7 @@ ourselves. It was normalized, line-deduplicated and split 98/1/1 by document. It
 | Shuffled subset uploaded for training | 70,728 | 120.0 M | 25.3 M |
 | Urdu validation (Assignment 1 val split) | 3,259 of 3,274 | | |
 
-Only 0.2% of documents were near-duplicates, because Assignment 1's line-level dedup had already removed most repeated
+Only 0.12% of documents were near-duplicates, because Assignment 1's line-level dedup had already removed most repeated
 text. The bigger effect is on validation: 12 validation documents had a near-copy in training and would have made the
 perplexity look better than it is.
 
