@@ -81,3 +81,4 @@ button.secondary { border: 1px solid var(--line) !important; font-weight: 500 !i
 .bug-stat .l{font-size:12px;color:#475569}
 @media (max-width:800px){.bug{grid-template-columns:1fr}.bug-col{border-left:none;padding-left:0}}
 .ex-card .bidi{max-height:340px;overflow-y:auto;padding-right:6px}
+.answer{border:1px solid #0A9396;background:#F0FAFA;border-radius:12px;padding:12px 16px;margin:8px 0 18px;font-size:14px;line-height:1.55;color:#0F172A}

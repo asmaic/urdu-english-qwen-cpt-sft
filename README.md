@@ -24,7 +24,9 @@ Judge: Qwen3-14B scoring 60 bilingual prompts (QA, summarization and translation
 - **Bug found and fixed:** in base Qwen2.5-0.5B the `<|im_end|>` embedding is untrained, so LoRA-only SFT models never stop talking.
   Training those two embedding rows raised the share of answers that end on their own from 2% to 97%. See the report, section 6.
 
-Full write-up: [report/report.pdf](report/report.pdf). The demo's Results tab shows every answer with its judge score.
+Full write-up: [report/report.pdf](report/report.pdf). The demo's Results tab shows every answer with its judge score:
+
+![Results tab of the demo](docs/dashboard.png)
 
 ## What is in this repository
 

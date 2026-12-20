@@ -131,7 +131,14 @@ def fig_q1(s):
                                  text=[format(y, fmt) for y in ys], textposition="top center", cliponaxis=False,
                                  hovertemplate="%{x}<br>%{y:" + fmt + "}<extra></extra>", showlegend=False), 1, c)
     fig.update_annotations(font=dict(size=13, color=P.INK), selector=dict(yref="paper"))
-    return style(fig, 300)
+    fig.update_yaxes(tickformat=".0%", row=1, col=3)
+    for c, k in enumerate(("ppl_urdu", "ppl_english", "arc_easy_acc_norm"), 1):
+        v = [r[k] for r in q] + [base[k]]
+        pad = (max(v) - min(v)) * 0.25
+        fig.update_yaxes(range=[min(v) - pad, max(v) + pad], row=1, col=c)
+    style(fig, 320)
+    fig.update_layout(margin=dict(t=70))
+    return fig
 
 
 def bug_panel(s):
@@ -184,23 +191,33 @@ def fig_loss(s):
                                      hovertemplate=f"{share}% Urdu<br>step %{{x}}<br>loss %{{y:.3f}}<extra></extra>"), 1, c)
     fig.update_xaxes(title="training step")
     style(fig, 330)
-    fig.update_layout(legend=dict(orientation="h", y=1.22, x=1, xanchor="right"), margin=dict(t=80))
+    fig.update_layout(legend=dict(orientation="h", y=-0.3, x=0.5, xanchor="center"), margin=dict(t=60, b=80))
     return fig
+
+
+ANSWERS = {
+    "q1": '<div class="answer"><b>Answer:</b> more Urdu always lowers Urdu perplexity (6.2 → 5.8 → 5.5), but English only suffers when no '
+          'English is replayed: at 100% Urdu, English perplexity rises 11% and ARC-Easy falls 4 points. A 25% English replay keeps English '
+          'where it was, so our final model uses 75% Urdu.</div>',
+    "q2": '<div class="answer"><b>Answer:</b> for Urdu, yes: after the same SFT, the CPT-first model reads Urdu text much better '
+          '(perplexity 6.5 vs 8.4) and scores higher on Urdu prompts and translation (judge table above). But on 60 prompts the overall '
+          'judge difference (2.69 vs 2.61) is within noise, and English is the same.</div>',
+}
 
 
 def kpis(s):
     if not s:
         return '<div class="empty">Results appear here after the evaluation run (results/summary.json).</div>'
     ppl, j = s["ppl"], s["judge"]
-    ours, inst = j.get("sft-cpt75", {}), j.get("instruct", {})
+    ours, inst = j.get("sft-cpt75", {}), j.get("instruct-own-prompt", j.get("instruct", {}))
     drop = 1 - ppl["cpt-75"]["ppl_urdu"] / ppl["base"]["ppl_urdu"]
     tiles = [
         (f'{ppl["base"]["ppl_urdu"]:.1f} → {ppl["cpt-75"]["ppl_urdu"]:.1f}', "Urdu perplexity, base → after CPT",
          f"{drop:.0%} lower: the model reads Urdu with much less surprise"),
         (f'{ours.get("overall", 0):.2f} / 5', "AI-judge score of our assistant",
-         f'official Qwen-Instruct: {inst.get("overall", 0):.2f} / 5'),
+         f'Qwen-Instruct at its best: {inst.get("overall", 0):.2f} / 5'),
         (f'{ours.get("lang_match", 0):.0%}', "answers in the right language",
-         f'official Qwen-Instruct: {inst.get("lang_match", 0):.0%}'),
+         f'Qwen-Instruct at its best: {inst.get("lang_match", 0):.0%}'),
         (f'{s["data"]["sft"]["train/conversations"]:,}', "chat examples used for SFT",
          f'{s["data"]["sft"]["train/lang=ur"] / s["data"]["sft"]["train/conversations"]:.0%} of them in Urdu'),
     ]
@@ -213,7 +230,7 @@ def table(s):
     for m, (label, color) in P.MODELS.items():
         if m not in s["judge"]:
             continue
-        j, p = s["judge"][m], s["ppl"].get(m, {})
+        j, p = s["judge"][m], s["ppl"].get("instruct" if m == "instruct-own-prompt" else m, {})
         bg = f"repeating-linear-gradient(45deg,{color} 0 2px,#fff 2px 4px)" if m in P.HATCHED else color
         rows += (f'<tr><td><span class="dot" style="background:{bg};border:1px solid {color}"></span>{label}</td>'
                  f'<td>{p.get("ppl_urdu", float("nan")):.1f}</td><td>{p.get("ppl_english", float("nan")):.1f}</td>'
@@ -354,13 +371,16 @@ def build():
             with gr.Tab("Results"):
                 gr.HTML(kpis(s))
                 if s:
-                    gr.HTML('<h3 class="sec">Q2 · Does CPT before SFT help? <span>LLM-as-a-Judge, 60 bilingual prompts</span></h3>')
+                    gr.HTML('<h3 class="sec">How good are the answers? <span>LLM-as-a-Judge (Qwen3-14B), 60 bilingual prompts, scores 1–5</span></h3>')
                     gr.Plot(fig_judge(s), show_label=False)
                     gr.HTML(table(s))
                     gr.HTML(bug_panel(s))
                     gr.HTML('<h3 class="sec">Q1 · Does more Urdu cost English? <span>same 12M-token budget, only the mix changes · dashed line = base model before CPT</span></h3>')
                     gr.Plot(fig_q1(s), show_label=False)
                     gr.Plot(fig_loss(s), show_label=False)
+                    gr.HTML(ANSWERS["q1"])
+                    gr.HTML('<h3 class="sec">Q2 · Does CPT before SFT help? <span>same SFT data and settings, only the starting model differs</span></h3>')
+                    gr.HTML(ANSWERS["q2"])
                     gr.HTML('<h3 class="sec">Read the answers yourself <span>every evaluation prompt, every model, with the judge\'s score</span></h3>')
                     pick = gr.Dropdown(EX_IDS, value=EX_IDS[0] if EX_IDS else None, label="Evaluation prompt", filterable=True)
                     ex = gr.HTML(show_example(EX_IDS[0]) if EX_IDS else "")
