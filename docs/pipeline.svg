@@ -1,59 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 330" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#64748B"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#9C8F88"/>
     </marker>
     <style>
-      .card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.5; }
-      .hero { fill: #F0FAFA; stroke: #0A9396; stroke-width: 1.8; }
-      .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #0A9396; }
-      .title { font-size: 16px; font-weight: 700; fill: #1F2A37; }
-      .body { font-size: 12.5px; fill: #475569; }
-      .pill { fill: #FFF4ED; stroke: #EE6C2B; stroke-width: 1.2; }
-      .pilltext { font-size: 12px; fill: #9A3412; font-weight: 600; }
-      .q { fill: #F5F3FF; stroke: #6D5BD0; stroke-width: 1.2; }
-      .qtag { font-size: 12px; font-weight: 800; fill: #6D5BD0; }
-      .qtext { font-size: 12px; fill: #3B2F86; }
-      .flow { stroke: #64748B; stroke-width: 1.8; fill: none; }
-      .feed { stroke: #EE6C2B; stroke-width: 1.4; fill: none; }
-      .dash { stroke: #6D5BD0; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+      .card { fill: #FFFDF8; stroke: #E2DCCB; stroke-width: 1.5; }
+      .hero { fill: #F2F3E3; stroke: #857418; stroke-width: 1.8; }
+      .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #6B5D22; }
+      .title { font-size: 16px; font-weight: 700; fill: #402E2A; }
+      .body { font-size: 12.5px; fill: #6E5F59; }
+      .pill-en { fill: #EAF1F8; stroke: #84ACCE; stroke-width: 1.2; }
+      .pill-chat { fill: #F8EEF1; stroke: #CEA0AE; stroke-width: 1.2; }
+      .pilltext { font-size: 12px; font-weight: 600; }
+      .t-en { fill: #3F6489; } .t-chat { fill: #8C4459; }
+      .q { fill: #F8EEF1; stroke: #CEA0AE; stroke-width: 1.2; }
+      .qtag { font-size: 12px; font-weight: 800; fill: #8C4459; }
+      .qtext { font-size: 12px; fill: #5C4A44; }
+      .flow { stroke: #9C8F88; stroke-width: 1.8; fill: none; }
+      .feed-en { stroke: #84ACCE; stroke-width: 1.6; fill: none; }
+      .feed-chat { stroke: #CEA0AE; stroke-width: 1.6; fill: none; }
+      .dash { stroke: #CEA0AE; stroke-width: 1.4; stroke-dasharray: 4 4; fill: none; }
     </style>
   </defs>
 
   <!-- extra inputs -->
-  <rect class="pill" x="452" y="8" width="196" height="30" rx="15"/>
-  <text class="pilltext" x="550" y="28" text-anchor="middle">+ 25% English (FineWeb-Edu)</text>
-  <path class="feed" d="M550,38 L550,66" marker-end="url(#arr)"/>
-  <rect class="pill" x="674" y="8" width="196" height="30" rx="15"/>
-  <text class="pilltext" x="772" y="28" text-anchor="middle">+ 21k chat examples</text>
-  <path class="feed" d="M772,38 L772,66" marker-end="url(#arr)"/>
+  <rect class="pill-en" x="452" y="8" width="196" height="30" rx="15"/>
+  <text class="pilltext t-en" x="550" y="28" text-anchor="middle">+ 25% English (FineWeb-Edu)</text>
+  <path class="feed-en" d="M550,38 L550,66" marker-end="url(#arr)"/>
+  <rect class="pill-chat" x="674" y="8" width="196" height="30" rx="15"/>
+  <text class="pilltext t-chat" x="772" y="28" text-anchor="middle">+ 21k chat examples</text>
+  <path class="feed-chat" d="M772,38 L772,66" marker-end="url(#arr)"/>
 
   <!-- stage cards -->
-  <rect class="card" x="16" y="70" width="196" height="120" rx="14"/>
+  <rect class="card s1" x="16" y="70" width="196" height="120" rx="14"/>
   <text class="kicker" x="34" y="98">INPUT</text>
   <text class="title" x="34" y="122">Urdu corpus</text>
   <text class="body" x="34" y="146">From Assignment 1</text>
   <text class="body" x="34" y="166">964 MB · 316k documents</text>
 
-  <rect class="card" x="238" y="70" width="196" height="120" rx="14"/>
+  <rect class="card s2" x="238" y="70" width="196" height="120" rx="14"/>
   <text class="kicker" x="256" y="98">STAGE 1 · CLEAN</text>
   <text class="title" x="256" y="122">Tidy the text</text>
   <text class="body" x="256" y="146">HTML, links, broken</text>
   <text class="body" x="256" y="166">characters, near-copies</text>
 
-  <rect class="card" x="460" y="70" width="196" height="120" rx="14"/>
+  <rect class="card s3" x="460" y="70" width="196" height="120" rx="14"/>
   <text class="kicker" x="478" y="98">STAGE 2 · CPT</text>
   <text class="title" x="478" y="122">Read more Urdu</text>
   <text class="body" x="478" y="146">Predict the next word</text>
   <text class="body" x="478" y="166">on 12M tokens of text</text>
 
-  <rect class="card" x="682" y="70" width="196" height="120" rx="14"/>
+  <rect class="card s4" x="682" y="70" width="196" height="120" rx="14"/>
   <text class="kicker" x="700" y="98">STAGE 3 · SFT</text>
   <text class="title" x="700" y="122">Learn to chat</text>
   <text class="body" x="700" y="146">Question → answer pairs</text>
   <text class="body" x="700" y="166">in Urdu and English</text>
 
-  <rect class="hero" x="904" y="70" width="200" height="120" rx="14"/>
+  <rect class="hero s5" x="904" y="70" width="200" height="120" rx="14"/>
   <text class="kicker" x="922" y="98">STAGE 4 · TEST</text>
   <text class="title" x="922" y="122">Bilingual assistant</text>
   <text class="body" x="922" y="146">Perplexity, AI judge,</text>
@@ -65,7 +68,7 @@
   <path class="flow" d="M878,130 L900,130" marker-end="url(#arr)"/>
 
   <!-- base model enters at CPT -->
-  <text class="body" x="558" y="215" text-anchor="middle" font-weight="600" fill="#1F2A37">starts from Qwen2.5-0.5B (base)</text>
+  <text class="body" x="558" y="215" text-anchor="middle" font-weight="600" fill="#402E2A">starts from Qwen2.5-0.5B (base)</text>
 
   <!-- research questions -->
   <path class="dash" d="M558,224 L558,246"/>
