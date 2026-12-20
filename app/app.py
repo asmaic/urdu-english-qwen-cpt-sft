@@ -110,7 +110,7 @@ def summary():
 def style(fig, height=320):
     fig.update_layout(template="simple_white", height=height, margin=dict(l=50, r=20, t=50, b=40),
                       font=dict(family="Inter, sans-serif", size=13, color=P.INK), hoverlabel=dict(font_size=13),
-                      legend=dict(orientation="h", y=-0.22, x=0), plot_bgcolor="white", paper_bgcolor="white")
+                      legend=dict(orientation="h", y=-0.22, x=0, entrywidthmode="fraction", entrywidth=0.25), plot_bgcolor="white", paper_bgcolor="white")
     fig.update_xaxes(showgrid=False, linecolor=P.LINE, tickfont=dict(color=P.MUTED))
     fig.update_yaxes(gridcolor=P.LINE, linecolor=P.LINE, tickfont=dict(color=P.MUTED), zeroline=False)
     return fig
@@ -307,14 +307,21 @@ def explainer_html():
 # ---------- layout ----------
 CSS = open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8").read()
 HEAD = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
-        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">')
+        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">')
 THEME = gr.themes.Base(primary_hue=gr.themes.colors.teal, neutral_hue=gr.themes.colors.slate, radius_size="md",
-                       font=[gr.themes.GoogleFont("Inter"), gr.themes.Font("Noto Nastaliq Urdu"), gr.themes.Font("system-ui"),
+                       font=[gr.themes.GoogleFont("Inter"), gr.themes.Font("Noto Sans Arabic"), gr.themes.Font("system-ui"),
                              gr.themes.Font("sans-serif")]).set(
-    body_background_fill="#F8FAFC", block_border_width="1px", block_shadow="none", block_radius="12px",
-    button_primary_background_fill="#0F172A", button_primary_background_fill_hover="#1E293B",
-    button_primary_text_color="#FFFFFF", button_secondary_background_fill="#FFFFFF",
-    button_secondary_border_color="#E2E8F0", input_background_fill="#FFFFFF")
+    body_background_fill="#F6F7F9", body_text_color="#334155", body_text_color_subdued="#5B6779",
+    block_background_fill="#FFFFFF", block_border_color="#E5E7EB", block_border_width="1px", block_shadow="none",
+    block_radius="12px", block_label_text_color="#5B6779", block_title_text_color="#1F2A37",
+    border_color_primary="#E5E7EB", border_color_accent="#0F766E", color_accent="#0F766E", color_accent_soft="#EEF7F6",
+    button_primary_background_fill="#0F766E", button_primary_background_fill_hover="#115E59",
+    button_primary_text_color="#FFFFFF", button_primary_border_color="#0F766E",
+    button_secondary_background_fill="#FFFFFF", button_secondary_background_fill_hover="#F9FAFB",
+    button_secondary_border_color="#E5E7EB", button_secondary_text_color="#1F2A37",
+    input_background_fill="#FFFFFF", input_border_color="#E5E7EB", input_border_color_focus="#0F766E",
+    checkbox_background_color_selected="#0F766E", checkbox_border_color_selected="#0F766E",
+    slider_color="#0F766E", loader_color="#0F766E")
 
 
 def build():

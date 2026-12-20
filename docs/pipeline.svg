@@ -7,7 +7,7 @@
       .card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.5; }
       .hero { fill: #F0FAFA; stroke: #0A9396; stroke-width: 1.8; }
       .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #0A9396; }
-      .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+      .title { font-size: 16px; font-weight: 700; fill: #1F2A37; }
       .body { font-size: 12.5px; fill: #475569; }
       .pill { fill: #FFF4ED; stroke: #EE6C2B; stroke-width: 1.2; }
       .pilltext { font-size: 12px; fill: #9A3412; font-weight: 600; }
@@ -65,7 +65,7 @@
   <path class="flow" d="M878,130 L900,130" marker-end="url(#arr)"/>
 
   <!-- base model enters at CPT -->
-  <text class="body" x="558" y="215" text-anchor="middle" font-weight="600" fill="#0F172A">starts from Qwen2.5-0.5B (base)</text>
+  <text class="body" x="558" y="215" text-anchor="middle" font-weight="600" fill="#1F2A37">starts from Qwen2.5-0.5B (base)</text>
 
   <!-- research questions -->
   <path class="dash" d="M558,224 L558,246"/>

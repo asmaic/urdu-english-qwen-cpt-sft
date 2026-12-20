@@ -1,8 +1,8 @@
 # One palette for the report figures, the dashboard and the demo.
 # Categorical slots checked with a colour-blindness validator (all pairs pass on white).
-INK = "#0F172A"        # text
-MUTED = "#475569"      # secondary text, axes
-LINE = "#E2E8F0"       # borders, grid
+INK = "#1F2A37"        # text (soft slate, not black)
+MUTED = "#5B6779"      # secondary text, axes
+LINE = "#E5E7EB"       # borders, grid
 SURFACE = "#FFFFFF"
 SUBTLE = "#F8FAFC"     # panels
 BRAND = "#005F73"      # headings, accents
