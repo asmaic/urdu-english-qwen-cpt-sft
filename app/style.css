@@ -100,3 +100,5 @@ table.res, table.res th, table.res td { border-left: none !important; border-rig
 table.res { border: 1px solid var(--line) !important; }
 table.res th, table.res td { border-bottom: 1px solid var(--line) !important; }
 table.res tr:last-child td { border-bottom: none !important; }
+/* light page even if the browser asks for dark */
+:root, .dark { color-scheme: light; }

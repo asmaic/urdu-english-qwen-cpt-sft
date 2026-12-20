@@ -306,7 +306,11 @@ def explainer_html():
 
 # ---------- layout ----------
 CSS = open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8").read()
-HEAD = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
+# Always light: Gradio follows the system's dark mode, but the cards, charts and diagram are designed for a light page.
+FORCE_LIGHT = ("<script>(() => { const u = new URL(window.location.href);"
+               " if (u.searchParams.get('__theme') !== 'light') { u.searchParams.set('__theme', 'light'); window.location.replace(u.href); }"
+               " })();</script>")
+HEAD = (FORCE_LIGHT + '<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">')
 THEME = gr.themes.Base(primary_hue=gr.themes.colors.teal, neutral_hue=gr.themes.colors.slate, radius_size="md",
                        font=[gr.themes.GoogleFont("Inter"), gr.themes.Font("Noto Sans Arabic"), gr.themes.Font("system-ui"),
