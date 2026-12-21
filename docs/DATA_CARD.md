@@ -60,18 +60,18 @@ Each 1,024-token block comes from one language, and the blocks are shuffled toge
 
 ## 2. Instruction-tuning (SFT) data
 
-`src/prepare_sft.py`, 21,420 training and 437 validation conversations; 55% are in Urdu, and 1,131 are two-turn chats.
+`src/prepare_sft.py`, 21,420 training and 437 validation conversations; 11,848 (55%) are in Urdu, and 1,137 are two-turn chats, so the conversations hold 22,557 examples.
 
 | Source | Language | Examples (train) | Licence |
 |---|---|---:|---|
-| `large-traversaal/urdu-instruct`: QA, reasoning, generation, classification, sentiment, ethics, translation (~1,080 each) | Urdu | 7,453 | CC BY-SA 4.0 |
-| `CohereForAI/aya_dataset`, Urdu (human-written) | Urdu | 534 | Apache-2.0 |
+| `large-traversaal/urdu-instruct`: QA, reasoning, generation, classification, sentiment, ethics, translation (~1,080 each) | Urdu | 7,446 | CC BY-SA 4.0 |
+| `CohereForAI/aya_dataset`, Urdu (human-written) | Urdu | 530 | Apache-2.0 |
 | `Telugu-LLM-Labs/urdu_alpaca_yahma_cleaned_filtered` (machine-translated Alpaca) | Urdu | 2,936 | derived from Alpaca-cleaned, CC BY 4.0 |
-| XL-Sum Urdu, train split (BBC Urdu article → summary) | Urdu | 1,472 | CC BY-NC-SA 4.0 |
-| `yahma/alpaca-cleaned` | English | 5,872 | CC BY 4.0 |
-| `CohereForAI/aya_dataset`, English (human-written) | English | 1,353 | Apache-2.0 |
-| XL-Sum English, train split | English | 982 | CC BY-NC-SA 4.0 |
-| FLORES-200 **dev** split, both directions | both | 1,950 | CC BY-SA 4.0 |
+| XL-Sum Urdu, train split (BBC Urdu article → summary) | Urdu | 1,470 | CC BY-NC-SA 4.0 |
+| `yahma/alpaca-cleaned` | English | 5,899 | CC BY 4.0 |
+| `CohereForAI/aya_dataset`, English (human-written) | English | 1,351 | Apache-2.0 |
+| XL-Sum English, train split | English | 972 | CC BY-NC-SA 4.0 |
+| FLORES-200 **dev** split, both directions | both | 1,953 | CC BY-SA 4.0 |
 
 Processing: Urdu text goes through the Assignment 1 normalizer. The English labels "Reasoning:" and "Answer:" in
 urdu-instruct answers become وضاحت: and جواب:, so the model does not learn to switch language mid-answer. Exact-duplicate prompts are removed. Every

@@ -211,7 +211,7 @@ ANSWERS = {
           'English is replayed: at 100% Urdu, English perplexity rises 11% and ARC-Easy falls 4 points. A 25% English replay keeps English '
           'where it was, so our final model uses 75% Urdu.</div>',
     "q2": '<div class="answer rise"><span class="pill">Answer</span>for Urdu, yes: after the same SFT, the CPT-first model reads Urdu text much better '
-          '(perplexity 6.5 vs 8.4) and scores higher on Urdu prompts and translation (judge table above). But on 60 prompts the overall '
+          '(perplexity 6.5 vs 8.4) and scores higher on tasks that need an Urdu answer and on translation (judge chart above). But on 60 prompts the overall '
           'judge difference (2.69 vs 2.61) is within noise, and English is the same.</div>',
 }
 

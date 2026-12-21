@@ -69,6 +69,9 @@ def main():
     for name, (folder, kind) in REPOS.items():
         repo = f"{args.user}/{name}"
         api.create_repo(repo, private=args.private, exist_ok=True)
+        if api.file_exists(repo, "model.safetensors"):  # finished on an earlier run: safe to re-run after a dropped connection
+            print("already uploaded", repo)
+            continue
         with open(f"{folder}/README.md", "w", encoding="utf-8") as f:
             f.write(card(kind, args.user))
         api.upload_folder(folder_path=folder, repo_id=repo, commit_message="upload model")
@@ -77,7 +80,7 @@ def main():
     api.create_repo(repo, private=args.private, exist_ok=True)
     api.upload_file(path_or_fileobj=LORA_CARD.replace("{repo}", repo).encode(), path_in_repo="README.md", repo_id=repo, commit_message="model card")
     for run in ("cpt-50", "cpt-75", "cpt-100"):
-        if os.path.isdir(f"models/adapters/{run}"):
+        if os.path.isdir(f"models/adapters/{run}") and not api.file_exists(repo, f"{run}/adapter_model.safetensors"):
             api.upload_folder(folder_path=f"models/adapters/{run}", path_in_repo=run, repo_id=repo,
                               commit_message=f"upload {run} adapter")
     print("uploaded", repo)

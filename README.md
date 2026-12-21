@@ -20,7 +20,7 @@ Judge: Qwen3-14B scoring 60 bilingual prompts (QA, summarization and translation
   suffers without replay: perplexity 14.4 → 16.0 and ARC-Easy 62.5% → 58.4% at 100% Urdu. A 25% English replay buffer keeps English
   where it was for 0.27 points of Urdu perplexity.
 - **Q2, CPT → SFT vs direct SFT:** 23% lower Urdu perplexity (6.5 vs 8.4) and a lower SFT validation loss. The judge score is also higher,
-  most of all on Urdu prompts, but with 60 prompts that difference is within noise (95% CI [−0.11, +0.27]).
+  most of all on tasks that need an Urdu answer, but with 60 prompts that difference is within noise (95% CI [−0.11, +0.27]).
 - **Bug found and fixed:** in base Qwen2.5-0.5B the `<|im_end|>` embedding is untrained, so LoRA-only SFT models never stop talking.
   Training those two embedding rows raised the share of answers that end on their own from 2% to 97%. See the report, section 6.
 

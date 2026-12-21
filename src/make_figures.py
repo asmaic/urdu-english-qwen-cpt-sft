@@ -114,7 +114,7 @@ def fig_q1(s):
     panels = [("ppl_urdu", "Urdu perplexity  ↓", "{:.1f}"),
               ("ppl_english", "English perplexity  ↓", "{:.1f}"),
               ("arc_easy_acc_norm", "English ARC-Easy accuracy  ↑", "{:.1%}")]
-    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.3))
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 1.85))
     for ax, (k, title, fmt) in zip(axes, panels):
         ys = [r[k] for r in q]
         ax.axhline(base[k], color=P.BASE, lw=1.2, ls="--", zorder=0)
@@ -138,7 +138,7 @@ def fig_q1(s):
 
 
 def fig_cpt_loss(s):
-    fig, axes = plt.subplots(1, 2, figsize=(7.6, 2.4), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 1.7), sharey=False)
     for ax, (k, title) in zip(axes, [("eval_urdu_loss", "Urdu validation loss during CPT"),
                                      ("eval_english_loss", "English validation loss during CPT")]):
         for run, share in (("cpt-50", 50), ("cpt-75", 75), ("cpt-100", 100)):
@@ -174,7 +174,7 @@ def fig_sft_loss(s):
 def fig_judge(s):
     models = [m for m in P.MODELS if m in s["judge"]]
     groups = TASKS + ["overall"]
-    fig, ax = plt.subplots(figsize=(7.6, 2.6))
+    fig, ax = plt.subplots(figsize=(7.6, 1.9))
     w = 0.8 / len(models)
     for i, m in enumerate(models):
         label, color = P.MODELS[m]
@@ -190,7 +190,7 @@ def fig_judge(s):
     ax.set_ylim(1, 5.4)
     ax.set_ylabel("judge score (1-5)")
     ax.set_title("LLM-as-a-Judge score by task (mean of correctness, fluency, instruction following)")
-    ax.legend(ncol=3, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.14))
+    ax.legend(ncol=3, fontsize=7.5, loc="upper center", borderaxespad=0.2)  # bars stay below 3.5, so the top of the plot is free
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     fig.savefig(f"{FIG}/judge_by_task.png")
