@@ -26,7 +26,10 @@ ourselves. It was normalized, line-deduplicated and split 98/1/1 by document. It
 | Assignment 1 train split (input) | 316,781 | 533.8 M | 112.7 M |
 | After cleaning | 316,112 | 533.2 M | |
 | Shuffled subset uploaded for training | 70,728 | 120.0 M | 25.3 M |
-| Urdu validation (Assignment 1 val split) | 3,259 of 3,274 | | |
+| Urdu validation (Assignment 1 val split) | 3,259 of 3,274 (12 dropped as near-copies of training documents, 3 as too short or not Urdu) | | |
+
+The training runs read only part of the uploaded subset: the main run (cpt-75) uses 9 M Urdu tokens, about 2.9 M words at
+Qwen's 3.12 tokens per word.
 
 Only 0.12% of documents were near-duplicates, because Assignment 1's line-level dedup had already removed most repeated
 text. The bigger effect is on validation: 12 validation documents had a near-copy in training and would have made the

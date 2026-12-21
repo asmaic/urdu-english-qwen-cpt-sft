@@ -49,6 +49,9 @@ Perplexity on held-out Urdu (our Assignment 1 corpus) and English (FineWeb-Edu) 
 
 ## Limitations
 
-A 0.5B model hallucinates facts, especially about less common topics, and sometimes repeats itself in long answers.
+A 0.5B model hallucinates facts, even well-known ones, in fluent Urdu: in our evaluation it named Muhammad Ali Jinnah as
+Pakistan's national poet and gave his birth year as 1947. It sometimes repeats itself in long answers, and in one of 60
+test prompts it translated an English sentence into Chinese instead of Urdu. The judge score (1–5) rewards fluency, so it
+overstates correctness, which is 1.9 / 5 on its own.
 Its Urdu is much better than the base model's but still makes grammar and word-choice mistakes. It is not safety-tuned beyond the
 instruction data. Training data includes XL-Sum (CC BY-NC-SA), so use is limited to research and teaching.
