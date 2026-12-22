@@ -8,13 +8,31 @@ Every number below was checked against `results/summary.json`, `results/generati
 
 ## 1. Human check of the judge
 
-Still to do: the 30 blind answers in `results/human_check.csv` need Fatima's own scores. Once filled in,
-`python src/make_figures.py` writes the agreement to `results/summary.json` (`human_check`), and these places need the
-number:
+Fatima scored all 30 blind answers in `results/human_check.csv` (correctness, fluency and instruction, 1–5 each; the
+human score is their mean, like the judge's overall). The per-criterion scores are in the `notes` column. Agreement,
+computed with `human_check()` from `src/make_figures.py` and stored in `results/summary.json` under `human_check`:
 
-- report, section 7 (Limitations), first bullet: replace "measures how often our own scores agree with the judge" with
-  the result, e.g. "our scores were within 1 point of the judge on N of 30 answers (Spearman ρ = …)".
-- slides, "What a 0.5B model can't do yet": the `[__]` placeholder.
+| | Value |
+|---|---|
+| answers within 1 point of the judge | **23 of 30 (77%)** |
+| Spearman rank correlation | **0.75** |
+| mean score, judge vs human | 2.06 vs 2.27 |
+
+The three biggest disagreements:
+- row 12 (Direct SFT, hand-washing): judge 4.7, human 2.0. The answer is fluent but adds diseases not linked to
+  hand-washing before eating; the judge noticed and still gave 4.7.
+- row 26 (base model, weather vs climate): judge 5.0, human 3.0. The first sentence is right, then the answer runs on into
+  an unrelated "you are a chemical engineer" role-play. The judge ignored the run-on.
+- row 20 (base model, Urdu → English): judge 1.0, human 3.0. The answer copies the Urdu sentence instead of translating it.
+
+Suggested text for the report, section 7, first bullet (replacing the last sentence):
+
+> We scored a blind sample of 30 answers ourselves (`results/human_check.csv`). Our scores were within one point of the
+> judge's on 23 of 30 answers (Spearman ρ = 0.75), and on average slightly higher (2.27 vs 2.06), so the judge is not
+> more lenient overall; its worst misses were fluent answers that ran on into unrelated text or added wrong details.
+
+Note: `python src/make_figures.py` could not be run in full here because it downloads the Qwen tokenizer, so only the
+`human_check` entry of `summary.json` was updated. Running the script normally gives the same numbers.
 
 ## 2. Urdu QA set (`QA_UR` in `src/make_eval_set.py`)
 
@@ -93,7 +111,7 @@ background.
    "from 62.5% (75% run) to 58.4%", otherwise it reads as if Urdu CPT dropped ARC-Easy below the base model.
 5. **Section 6, Table 5:** see section 3 above. The current "wrong language" row is Qwen-Instruct's Persian answer; our own
    model's Chinese answer is a stronger example for our report. Keep the Persian point in Limitations, where it already is.
-6. **Section 7:** the human-check sentence needs the result (section 1 above).
+6. **Section 7:** add the human-check result (suggested text in section 1 above).
 7. **Header:** "Models huggingface.co/asmaimran" — link to the final model directly
    (`huggingface.co/asmaimran/qwen2.5-0.5b-urdu-english-cpt-sft`) so a reader lands on the right page.
 8. **Contributions (section 8):** fine as written once the human check and failure analysis are in.
