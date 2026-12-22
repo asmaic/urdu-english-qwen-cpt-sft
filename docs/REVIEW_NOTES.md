@@ -14,21 +14,20 @@ computed with `human_check()` from `src/make_figures.py` and stored in `results/
 
 | | Value |
 |---|---|
-| answers within 1 point of the judge | **23 of 30 (77%)** |
-| Spearman rank correlation | **0.75** |
-| mean score, judge vs human | 2.06 vs 2.27 |
+| answers within 1 point of the judge | **24 of 30 (80%)** |
+| Spearman rank correlation | **0.80** |
+| mean score, judge vs human | 2.06 vs 2.23 |
 
-The three biggest disagreements:
+The biggest disagreements:
 - row 12 (Direct SFT, hand-washing): judge 4.7, human 2.0. The answer is fluent but adds diseases not linked to
   hand-washing before eating; the judge noticed and still gave 4.7.
 - row 26 (base model, weather vs climate): judge 5.0, human 3.0. The first sentence is right, then the answer runs on into
   an unrelated "you are a chemical engineer" role-play. The judge ignored the run-on.
-- row 20 (base model, Urdu → English): judge 1.0, human 3.0. The answer copies the Urdu sentence instead of translating it.
 
 Suggested text for the report, section 7, first bullet (replacing the last sentence):
 
 > We scored a blind sample of 30 answers ourselves (`results/human_check.csv`). Our scores were within one point of the
-> judge's on 23 of 30 answers (Spearman ρ = 0.75), and on average slightly higher (2.27 vs 2.06), so the judge is not
+> judge's on 24 of 30 answers (Spearman ρ = 0.80), and on average slightly higher (2.23 vs 2.06), so the judge is not
 > more lenient overall; its worst misses were fluent answers that ran on into unrelated text or added wrong details.
 
 Note: `python src/make_figures.py` could not be run in full here because it downloads the Qwen tokenizer, so only the

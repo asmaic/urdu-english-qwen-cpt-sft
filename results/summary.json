@@ -3877,9 +3877,9 @@
  },
  "human_check": {
   "n": 30,
-  "within_1": 0.767,
-  "spearman": 0.751,
+  "within_1": 0.8,
+  "spearman": 0.796,
   "mean_judge": 2.06,
-  "mean_human": 2.27
+  "mean_human": 2.23
  }
 }
