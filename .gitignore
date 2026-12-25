@@ -13,3 +13,5 @@ kaggle/upload/
 logs/app.log
 logs/pip_*.log
 logs/hub_upload.log
+# slide decks: the Slidesgo template licence forbids redistributing it
+*.pptx
