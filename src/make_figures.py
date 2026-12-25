@@ -138,20 +138,22 @@ def fig_q1(s):
 
 
 def fig_cpt_loss(s):
-    fig, axes = plt.subplots(1, 2, figsize=(7.6, 1.7), sharey=False)
-    for ax, (k, title) in zip(axes, [("eval_urdu_loss", "Urdu validation loss during CPT"),
-                                     ("eval_english_loss", "English validation loss during CPT")]):
+    # training loss is measured on each run's own mix, so only its shape is comparable across runs, not its level
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 1.85), sharey=False)
+    for ax, (k, title) in zip(axes, [("loss", "Training loss (own mix)"), ("eval_urdu_loss", "Urdu validation loss"),
+                                     ("eval_english_loss", "English validation loss")]):
         for run, share in (("cpt-50", 50), ("cpt-75", 75), ("cpt-100", 100)):
             if run in s["loss"] and k in s["loss"][run]:
                 pts = s["loss"][run][k]
-                ax.plot([p[0] for p in pts], [p[1] for p in pts], color=P.SHARE[share], lw=2, label=f"{share}% Urdu")
+                ax.plot([p[0] for p in pts], [p[1] for p in pts], color=P.SHARE[share], lw=1.2 if k == "loss" else 2,
+                        label=f"{share}% Urdu")
                 ax.annotate(f"{share}%", (pts[-1][0], pts[-1][1]), xytext=(4, 0), textcoords="offset points",
-                            fontsize=8, color=P.INK, va="center")
+                            fontsize=7.5, color=P.INK, va="center")
         ax.set_title(title)
-        ax.set_xlabel("optimizer step (32k tokens each)")
-        ax.set_ylabel("cross-entropy loss")
-    axes[0].legend(loc="upper right", fontsize=8)
-    fig.tight_layout(w_pad=2)
+        ax.set_xlabel("optimizer step (32k tokens)")
+    axes[0].set_ylabel("cross-entropy loss")
+    axes[1].legend(loc="upper right", fontsize=7.5)  # the validation curves leave this corner empty
+    fig.tight_layout(w_pad=1.5)
     fig.savefig(f"{FIG}/cpt_loss.png")
 
 

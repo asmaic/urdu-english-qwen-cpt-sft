@@ -7,7 +7,7 @@ CS 417 Large Language Models, semester project · Asma Imran (481920), Fatima tu
 
 ## Results
 
-| Model | Urdu perplexity ↓ | English perplexity ↓ | Judge score (1–5) ↑ | Answers in the user's language |
+| Model | Urdu perplexity ↓ | English perplexity ↓ | Judge score (1–5) ↑ | Answers in the requested language |
 |---|---:|---:|---:|---:|
 | Qwen2.5-0.5B (base) | 13.4 | 14.4 | 1.81 | 65% |
 | Qwen2.5-0.5B-Instruct, its own system prompt | 14.4 | 15.2 | 2.11 | 88% |
@@ -27,6 +27,16 @@ Judge: Qwen3-14B scoring 60 bilingual prompts (QA, summarization and translation
 Full write-up: [report/report.pdf](report/report.pdf). The demo's Results tab shows every answer with its judge score:
 
 ![Results tab of the demo](docs/dashboard.png)
+
+## Models on the Hugging Face Hub
+
+| Repository | What it is |
+|---|---|
+| [asmaimran/qwen2.5-0.5b-urdu-english-cpt-sft](https://huggingface.co/asmaimran/qwen2.5-0.5b-urdu-english-cpt-sft) | **final model**: CPT (75% Urdu) → SFT, merged weights |
+| [asmaimran/qwen2.5-0.5b-urdu-english-direct-sft](https://huggingface.co/asmaimran/qwen2.5-0.5b-urdu-english-direct-sft) | Q2 ablation: SFT on the base model, no CPT |
+| [asmaimran/qwen2.5-0.5b-urdu-cpt-lora](https://huggingface.co/asmaimran/qwen2.5-0.5b-urdu-cpt-lora) | Q1: the three CPT LoRA adapters (50%, 75%, 100% Urdu) |
+
+Each model card has a usage example. Always pass the bilingual system prompt from `src/chat_format.py`: the models were trained with it.
 
 ## What is in this repository
 
@@ -79,6 +89,7 @@ kaggle kernels output <you>/uq-pipeline -p kaggle_output
 python src/train_cpt.py --urdu-ratio 0.75 --tokens 12000000 --out out/cpt-75
 python src/train_sft.py --base out/cpt-75/merged --out out/sft-cpt75
 python src/eval_ppl.py --model ours=out/sft-cpt75/merged --out results/ppl.json
+# GPU session 2 (SFT retrained with the <|im_end|> fix) is kaggle/sft-rerun, pushed the same way
 
 # figures and report
 python src/make_figures.py

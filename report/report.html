@@ -175,7 +175,7 @@ Our claim is relative: the same small model reads Urdu far better after CPT, and
 <figure><img src="figures/q1_tradeoff.png" alt="Q1 trade-off"></figure>
 <div class="cap"><b>Figure 3.</b> The three CPT runs see the same 12 M tokens; only the Urdu share changes. Dashed line: the base model before CPT.</div>
 <figure><img src="figures/cpt_loss.png" alt="CPT validation loss"></figure>
-<div class="cap"><b>Figure 4.</b> Validation loss during CPT, measured every 40 steps on 48 held-out blocks per language.</div>
+<div class="cap"><b>Figure 4.</b> Loss during CPT. Left: training loss every 5 steps, each run on its own mix, so only the shape compares across runs (all three fall smoothly, no divergence). Middle and right: validation loss every 40 steps on 48 held-out blocks per language.</div>
 <div class="answer">Only when no English is left in the mix. All three mixes are far below the base model's 13.4 Urdu perplexity, and going from
 50% to 100% Urdu adds little (6.2 → 5.8 → 5.5). English stays flat while some English is replayed (14.3 and 14.4 against the base's 14.4) and breaks only without
 replay: at 100% Urdu, English perplexity rises 11% to 16.0 and ARC-Easy falls from 62.5% to 58.4%. Figure 4 shows it happening: the 100% run's
@@ -231,7 +231,7 @@ the next "user" turn itself, because it was never taught to stop.</div>
 <ul>
   <li><b>The judge</b> is from the same family as the models it grades and rewards fluent wrong answers; the reference answer limits both problems
   but does not remove them. The script-based language check counts Persian as Urdu, which flatters Qwen-Instruct. A blind sheet of 30 random
-  answers (<code>results/human_check.csv</code>, model names hidden) measures how often our own scores agree with the judge.</li>
+  answers (<code>results/human_check.csv</code>, model names hidden) is ready for our own scores, to measure agreement with the judge; it is not yet scored.</li>
   <li><b>Small numbers:</b> 60 prompts and one seed give wide confidence intervals; the Q2 answer-quality difference is not significant.
   <b>Small budget:</b> 12 M CPT tokens on free GPUs; at 3.1 tokens per Urdu word it buys less Urdu than English, and a 0.5B model has little room
   for facts (correctness below 2/5).</li>

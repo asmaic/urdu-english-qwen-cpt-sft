@@ -190,19 +190,20 @@ def fig_judge(s):
 
 
 def fig_loss(s):
-    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.1,
-                        subplot_titles=("Urdu validation loss during CPT ↓", "English validation loss during CPT ↓"))
+    fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.07, subplot_titles=(
+        "Training loss (each run on its own mix)", "Urdu validation loss ↓", "English validation loss ↓"))
     for run, share in (("cpt-50", 50), ("cpt-75", 75), ("cpt-100", 100)):
         L = s["loss"].get(run, {})
-        for c, k in enumerate(("eval_urdu_loss", "eval_english_loss"), 1):
+        for c, k in enumerate(("loss", "eval_urdu_loss", "eval_english_loss"), 1):
             pts = L.get(k, [])
             fig.add_trace(go.Scatter(x=[p[0] for p in pts], y=[p[1] for p in pts], mode="lines",
-                                     line=dict(color=P.SHARE[share], width=2.5), name=f"{share}% Urdu",
+                                     line=dict(color=P.SHARE[share], width=1.5 if k == "loss" else 2.5), name=f"{share}% Urdu",
                                      legendgroup=run, showlegend=c == 1,
                                      hovertemplate=f"{share}% Urdu<br>step %{{x}}<br>loss %{{y:.3f}}<extra></extra>"), 1, c)
     fig.update_xaxes(title="training step")
-    style(fig, 330)
-    fig.update_layout(legend=dict(orientation="h", y=-0.3, x=0.5, xanchor="center"), margin=dict(t=60, b=80))
+    style(fig, 350)
+    fig.update_layout(legend=dict(orientation="h", y=-0.36, x=0.5, xanchor="center", entrywidthmode="pixels", entrywidth=110),
+                      margin=dict(t=60, b=95))
     return fig
 
 
@@ -292,7 +293,9 @@ def table(s):
                  f'<td><b>{j["overall"]:.2f}</b></td><td>{j["lang_match"]:.0%}</td><td>{j["stopped"]:.0%}</td></tr>')
     return ('<table class="res"><thead><tr><th>Model</th><th>Urdu PPL ↓</th><th>English PPL ↓</th><th>Correct</th>'
             '<th>Fluent</th><th>Follows instr.</th><th>Judge overall</th><th>Right language</th><th>Stops on its own</th></tr></thead>'
-            f"<tbody>{rows}</tbody></table>")
+            f"<tbody>{rows}</tbody></table>"
+            '<p class="note">"Right language" is read from the script\'s letters, so an answer in Persian counts as Urdu; '
+            "this flatters Qwen-Instruct, which sometimes answers in Persian.</p>")
 
 
 def examples_index():
