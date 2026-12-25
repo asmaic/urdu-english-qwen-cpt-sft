@@ -17,12 +17,28 @@ CS 417 Large Language Models, semester project · Asma Imran (481920), Fatima tu
 Judge: Qwen3-14B scoring 60 bilingual prompts (QA, summarization and translation in Urdu and English) against reference answers.
 
 - **Q1, more Urdu in CPT vs English:** Urdu perplexity falls with every step up in Urdu share (6.2 → 5.8 → 5.5 for 50/75/100%), but English only
-  suffers without replay: perplexity 14.4 → 16.0 and ARC-Easy 62.5% → 58.4% at 100% Urdu. A 25% English replay buffer keeps English
-  where it was for 0.27 points of Urdu perplexity.
+  suffers without replay: going from the 75% run to 100% Urdu, English perplexity rises from 14.4 to 16.0 and ARC-Easy falls from 62.5% to 58.4%.
+  A 25% English replay buffer keeps English where it was (base model: 14.4) for 0.27 points of Urdu perplexity (5.8 vs 5.5).
 - **Q2, CPT → SFT vs direct SFT:** 23% lower Urdu perplexity (6.5 vs 8.4) and a lower SFT validation loss. The judge score is also higher,
   most of all on tasks that need an Urdu answer, but with 60 prompts that difference is within noise (95% CI [−0.11, +0.27]).
 - **Bug found and fixed:** in base Qwen2.5-0.5B the `<|im_end|>` embedding is untrained, so LoRA-only SFT models never stop talking.
   Training those two embedding rows raised the share of answers that end on their own from 2% to 97%. See the report, section 6.
+- **Judge checked by hand:** on a blind random sample of 30 answers, our own scores were within one point of the judge's on 24
+  (Spearman 0.80), and slightly higher on average (2.23 vs 2.06). One annotator, so a small check.
+
+### Words used in this project
+
+| Term | Meaning |
+|---|---|
+| Token | The piece of text a model reads at a time. Qwen splits an average Urdu word into about 3.1 tokens and an English word into about 1.4. |
+| Perplexity (PPL) | How "surprised" the model is by real text it has not seen. Lower is better: 10 means it is, on average, hesitating between about 10 likely next tokens. |
+| CPT, continual pre-training | Stage 2: keep the model's original next-word training going, but on mostly Urdu text. |
+| Replay buffer | English text mixed back into CPT (25% here) so the model does not forget English ("catastrophic forgetting"). |
+| SFT, supervised fine-tuning | Stage 3: train on example conversations so the model answers instead of continuing the text. |
+| LoRA | Training small add-on matrices (7% of the size of the model) instead of all 494 M weights. Cheap enough for a free GPU. |
+| ARC-Easy | A multiple-choice school-science test in English, used here to check that English knowledge is not lost. |
+| LLM-as-a-Judge | A larger AI model (Qwen3-14B) grades each answer 1–5 for correctness, fluency and following the instruction, against a reference answer. |
+| 95% CI (confidence interval) | The range the true difference very likely lies in. If it includes 0, the difference could be chance. |
 
 Full write-up: [report/report.pdf](report/report.pdf). The demo's Results tab shows every answer with its judge score:
 

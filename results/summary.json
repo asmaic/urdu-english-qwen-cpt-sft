@@ -3875,5 +3875,11 @@
    "val/turns=2": 13
   }
  },
- "human_check": null
+ "human_check": {
+  "n": 30,
+  "within_1": 0.8,
+  "spearman": 0.796,
+  "mean_judge": 2.06,
+  "mean_human": 2.23
+ }
 }

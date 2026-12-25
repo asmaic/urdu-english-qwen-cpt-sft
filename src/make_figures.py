@@ -114,7 +114,7 @@ def fig_q1(s):
     panels = [("ppl_urdu", "Urdu perplexity  ↓", "{:.1f}"),
               ("ppl_english", "English perplexity  ↓", "{:.1f}"),
               ("arc_easy_acc_norm", "English ARC-Easy accuracy  ↑", "{:.1%}")]
-    fig, axes = plt.subplots(1, 3, figsize=(7.6, 1.85))
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 1.75))
     for ax, (k, title, fmt) in zip(axes, panels):
         ys = [r[k] for r in q]
         ax.axhline(base[k], color=P.BASE, lw=1.2, ls="--", zorder=0)
@@ -139,7 +139,7 @@ def fig_q1(s):
 
 def fig_cpt_loss(s):
     # training loss is measured on each run's own mix, so only its shape is comparable across runs, not its level
-    fig, axes = plt.subplots(1, 3, figsize=(7.6, 1.85), sharey=False)
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 1.75), sharey=False)
     for ax, (k, title) in zip(axes, [("loss", "Training loss (own mix)"), ("eval_urdu_loss", "Urdu validation loss"),
                                      ("eval_english_loss", "English validation loss")]):
         for run, share in (("cpt-50", 50), ("cpt-75", 75), ("cpt-100", 100)):
