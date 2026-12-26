@@ -132,7 +132,7 @@ from the XL-Sum <i>test</i> split and translation from FLORES-200 <i>devtest</i>
   <tr><th></th><th>CPT (each of 3 runs)</th><th>SFT (each of 2 runs)</th></tr>
   <tr><td>Objective</td><td>next-token prediction on raw text</td><td>next-token loss on assistant tokens only (TRL <code>assistant_only_loss</code>)</td></tr>
   <tr><td>Starting point</td><td>Qwen/Qwen2.5-0.5B (base)</td><td>merged cpt-75 model, <i>or</i> the base model (Q2)</td></tr>
-  <tr><td>Data</td><td>12 M tokens, 1,024-token blocks, 1 pass</td><td>21,420 ChatML conversations ≤ 1,536 tokens, 2 epochs</td></tr>
+  <tr><td>Data</td><td>12 M tokens, 1,024-token blocks, 1 pass</td><td>21,420 ChatML conversations minus 220 longer than 1,536 tokens, 2 epochs</td></tr>
   <tr><td>LoRA</td><td colspan="2">rank 64, α 128, dropout 0.05, all linear layers: 35.2 M trainable parameters (7.1% of 494 M)</td></tr>
   <tr><td>Optimizer</td><td colspan="2">AdamW, learning rate 2e-4, cosine schedule, 3% warm-up, gradient clipping 1.0, effective batch 32 sequences, fp16, gradient checkpointing, seed 42</td></tr>
   <tr><td>Hardware</td><td colspan="2">Kaggle, 2× NVIDIA T4 (16 GB): one run per GPU in parallel; 135 min per CPT run, 197 min per SFT run</td></tr>
