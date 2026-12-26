@@ -1,0 +1,40 @@
+[{"stream_name":"stderr","time":31.115540553,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":31.1155789,"data":"bigframes 2.51.0 requires google-cloud-bigquery-storage\u003c3.0.0,\u003e=2.30.0, which is not installed.\n"}
+,{"stream_name":"stderr","time":31.115585239,"data":"litellm 1.109.1 requires huggingface-hub\u003c2.0,\u003e=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":31.115589751,"data":"cudf-cu13 26.6.0 requires pyarrow\u003c24,\u003e=19.0.0, but you have pyarrow 26.0.1 which is incompatible.\n"}
+,{"stream_name":"stderr","time":31.11559389,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":40.36299207,"data":"sft-direct: reusing /kaggle/input/notebooks/asmaimranc/uq-sft-rerun/out/sft-direct/merged\n"}
+,{"stream_name":"stdout","time":12167.325714568,"data":"===== /kaggle/working/results/train_gpu0.log =====\n"}
+,{"stream_name":"stdout","time":12167.325787204,"data":"{'train_runtime': '1.179e+04', 'train_samples_per_second': '3.598', 'train_steps_per_second': '0.113', 'train_loss': '1.214', 'epoch': '2'}\n"}
+,{"stream_name":"stdout","time":12167.325794119,"data":"\n"}
+,{"stream_name":"stdout","time":12167.325798343,"data":"Writing model shards:   0%|          | 0/1 [00:00\u003c?, ?it/s]\n"}
+,{"stream_name":"stdout","time":12167.325803433,"data":"Writing model shards: 100%|██████████| 1/1 [00:01\u003c00:00,  1.16s/it]\n"}
+,{"stream_name":"stdout","time":12167.325809253,"data":"Writing model shards: 100%|██████████| 1/1 [00:01\u003c00:00,  1.16s/it]\n"}
+,{"stream_name":"stdout","time":12167.32581416,"data":"done in 196.5 min\n"}
+,{"stream_name":"stdout","time":12167.325818893,"data":"\n"}
+,{"stream_name":"stdout","time":12167.503816867,"data":"\u003e\u003e\u003e /usr/bin/python3 /kaggle/input/datasets/asmaimranc/uq-code/eval_ppl.py --model sft-cpt75=/kaggle/working/out/sft-cpt75/merged --model sft-direct=/kaggle/input/notebooks/asmaimranc/uq-sft-rerun/out/sft-direct/merged --data /kaggle/input/datasets/asmaimranc/uq-data --out /kaggle/working/results/ppl_sft.json\n"}
+,{"stream_name":"stdout","time":12784.207006409,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":12784.207076404,"data":"\u003e\u003e\u003e /usr/bin/python3 /kaggle/input/datasets/asmaimranc/uq-code/eval_generate.py --model sft-cpt75=/kaggle/working/out/sft-cpt75/merged --model sft-direct=/kaggle/input/notebooks/asmaimranc/uq-sft-rerun/out/sft-direct/merged --prompts /kaggle/input/datasets/asmaimranc/uq-code/eval_prompts.jsonl --out /kaggle/working/results/generations\n"}
+,{"stream_name":"stdout","time":12886.67369882,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":12886.673773621,"data":"\u003e\u003e\u003e CUDA_VISIBLE_DEVICES=0,1 /usr/bin/python3 /kaggle/input/datasets/asmaimranc/uq-code/eval_judge.py --gen /kaggle/working/results/generations --out /kaggle/working/results/judge.jsonl\n"}
+,{"stream_name":"stdout","time":13777.274459497,"data":"exit 0\n"}
+,{"stream_name":"stdout","time":13777.275759634,"data":"160/240\n"}
+,{"stream_name":"stdout","time":13777.275779075,"data":"168/240\n"}
+,{"stream_name":"stdout","time":13777.275784013,"data":"176/240\n"}
+,{"stream_name":"stdout","time":13777.27578793,"data":"184/240\n"}
+,{"stream_name":"stdout","time":13777.275791835,"data":"192/240\n"}
+,{"stream_name":"stdout","time":13777.27579755,"data":"200/240\n"}
+,{"stream_name":"stdout","time":13777.275805104,"data":"208/240\n"}
+,{"stream_name":"stdout","time":13777.275807967,"data":"216/240\n"}
+,{"stream_name":"stdout","time":13777.275810604,"data":"224/240\n"}
+,{"stream_name":"stdout","time":13777.275823515,"data":"232/240\n"}
+,{"stream_name":"stdout","time":13777.275825858,"data":"240/240\n"}
+,{"stream_name":"stdout","time":13777.275827971,"data":"judged 240, unparseable 0\n"}
+,{"stream_name":"stdout","time":13777.275830223,"data":"\n"}
+,{"stream_name":"stderr","time":13780.181883372,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":13780.181911404,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":13780.520028012,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":13780.520058913,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":13781.626529091,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":13782.757937199,"data":"[NbConvertApp] Writing 294104 bytes to __results__.html\n"}
+]

@@ -74,7 +74,7 @@ Each model card has a usage example. Always pass the bilingual system prompt fro
 | `kaggle/sft-rerun/run.py` | GPU session 2: both SFT runs again with the `<\|im_end\|>` fix (see the report, section 6), then re-evaluation |
 | `report/` | technical report (`report.pdf`, built from `report.html`) and its figures |
 | `docs/` | data card, model card, pipeline diagram |
-| `results/` | every number in the report: perplexities, all model answers, all judge scores, training logs |
+| `results/` | every number in the report: perplexities, all model answers, all judge scores, training logs; `kaggle_logs/` has the raw Kaggle session logs, including the 50-step check of the stop-token fix |
 
 ## Run the demo
 
