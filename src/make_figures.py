@@ -198,6 +198,20 @@ def fig_judge(s):
     fig.savefig(f"{FIG}/judge_by_task.png")
 
 
+def paired_bootstrap(a, b, target=None, n=10000, seed=0):
+    """Mean judge-score difference a - b over the same prompts, with a 95% CI from resampling prompts (paired bootstrap)."""
+    import random
+    score = defaultdict(dict)
+    for j in load_jsonl(f"{R}/judge.jsonl"):
+        if "overall" in j and (target is None or j["target"] == target):
+            score[j["model"]][j["id"]] = j["overall"]
+    d = [score[a][i] - score[b][i] for i in sorted(score[a]) if i in score[b]]
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(n))
+    return {"diff": round(sum(d) / len(d), 3), "ci95": [round(means[int(0.025 * n)], 3), round(means[int(0.975 * n)], 3)],
+            "wins": sum(x > 0 for x in d), "ties": sum(x == 0 for x in d), "losses": sum(x < 0 for x in d), "n": len(d)}
+
+
 def human_check():
     """Agreement between the LLM judge and our own blind scores on a random sample (filled in by hand)."""
     path = f"{R}/human_check.csv"
@@ -244,6 +258,10 @@ def main():
     s = summarize()
     make_human_sheet()
     s["human_check"] = human_check()
+    s["ci"] = {"ours_vs_instruct": paired_bootstrap("sft-cpt75", "instruct-own-prompt"),
+               "ours_vs_instruct_urdu_answer": paired_bootstrap("sft-cpt75", "instruct-own-prompt", "ur"),
+               "ours_vs_instruct_english_answer": paired_bootstrap("sft-cpt75", "instruct-own-prompt", "en"),
+               "ours_vs_direct_sft": paired_bootstrap("sft-cpt75", "sft-direct")}
     with open(f"{R}/summary.json", "w") as f:
         json.dump(s, f, indent=1, ensure_ascii=False)
     fig_q1(s)

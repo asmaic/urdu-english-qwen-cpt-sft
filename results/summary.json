@@ -3881,5 +3881,51 @@
   "spearman": 0.796,
   "mean_judge": 2.06,
   "mean_human": 2.23
+ },
+ "ci": {
+  "ours_vs_instruct": {
+   "diff": 0.583,
+   "ci95": [
+    0.283,
+    0.9
+   ],
+   "wins": 40,
+   "ties": 6,
+   "losses": 14,
+   "n": 60
+  },
+  "ours_vs_instruct_urdu_answer": {
+   "diff": 0.967,
+   "ci95": [
+    0.589,
+    1.378
+   ],
+   "wins": 25,
+   "ties": 3,
+   "losses": 2,
+   "n": 30
+  },
+  "ours_vs_instruct_english_answer": {
+   "diff": 0.2,
+   "ci95": [
+    -0.222,
+    0.622
+   ],
+   "wins": 15,
+   "ties": 3,
+   "losses": 12,
+   "n": 30
+  },
+  "ours_vs_direct_sft": {
+   "diff": 0.078,
+   "ci95": [
+    -0.105,
+    0.267
+   ],
+   "wins": 19,
+   "ties": 25,
+   "losses": 16,
+   "n": 60
+  }
  }
 }
