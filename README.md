@@ -72,7 +72,7 @@ Each model card has a usage example. Always pass the bilingual system prompt fro
 | `app/` | Gradio demo: chat, side-by-side comparison, results dashboard, plain-language explainer |
 | `kaggle/pipeline/run.py` | GPU session 1 on Kaggle's free 2× T4: the 3 CPT runs, 2 SFT runs and the evaluation |
 | `kaggle/sft-rerun/run.py` | GPU session 2: both SFT runs again with the `<\|im_end\|>` fix (see the report, section 6), then re-evaluation |
-| `report/` | technical report (`report.pdf`, built from `report.html`) and its figures |
+| `report/` | technical report (`report.pdf`, built from `report.html`), its figures, and the presentation slides (`slides.pdf`) |
 | `docs/` | data card, model card, pipeline diagram |
 | `results/` | every number in the report: perplexities, all model answers, all judge scores, training logs; `kaggle_logs/` has the raw Kaggle session logs, including the 50-step check of the stop-token fix |
 
