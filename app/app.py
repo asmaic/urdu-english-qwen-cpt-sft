@@ -159,7 +159,7 @@ def bug_panel(s):
       <div class="bug-text"><div class="eyebrow">Failure we found and fixed</div>
         <h4>The model that never stopped talking</h4>
         <p>A chat model ends its turn by writing a special token, <code>&lt;|im_end|&gt;</code>. In the base Qwen model that
-        token was never trained: its vector is identical to dozens of unused tokens, so it could never be picked, and our
+        token was never trained: its vector is a near-copy of about 3,000 unused or rare tokens, so it was almost never picked, and our
         first fine-tuned models rambled on until the length limit. LoRA cannot fix that, so we also trained those two rows of
         the embedding table and retrained.</p></div>
       <div class="bug-col"><div class="cap">First run</div>

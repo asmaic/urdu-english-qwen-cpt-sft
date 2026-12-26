@@ -201,9 +201,9 @@ correctness is the weakest score for every model.</div>
 <h2><span class="n">6</span>Failure analysis</h2>
 <h3>The model that never stopped talking (found and fixed)</h3>
 <p>Our first two SFT runs trained normally, yet 59 of 60 answers ran to the 384-token limit. A chat model ends its turn by writing
-<code>&lt;|im_end|&gt;</code>, but in base Qwen2.5-0.5B that token's embedding row was never trained: it is identical (cosine similarity 1.00) to
-dozens of unused rows. The model shares one matrix for reading and writing tokens (tied embeddings), so <code>&lt;|im_end|&gt;</code> always tied with those
-rows and could never be the most likely next token, and LoRA, which only adds to the linear layers, cannot change that matrix. (In Instruct the row
+<code>&lt;|im_end|&gt;</code>, but in base Qwen2.5-0.5B that token's embedding row was never trained: it is a near-copy (cosine similarity above 0.995) of
+2,963 other rows, unused and rare tokens. The model shares one matrix for reading and writing tokens (tied embeddings), so <code>&lt;|im_end|&gt;</code> could not stand out from those
+rows and was almost never the most likely next token, and LoRA, which only adds to the linear layers, cannot change that matrix. (In Instruct the row
 is trained: after a finished answer it predicts <code>&lt;|im_end|&gt;</code> with probability 0.97.) The fix makes exactly two embedding rows trainable,
 <code>&lt;|im_start|&gt;</code> and <code>&lt;|im_end|&gt;</code> (1,792 extra parameters), by masking the gradient of all others. We checked it on a
 50-step run before retraining both models. With the same data, settings and seed and only those two rows different, the CPT → SFT model's

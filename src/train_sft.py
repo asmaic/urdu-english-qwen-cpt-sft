@@ -61,9 +61,10 @@ def main():
                          processing_class=tok,
                          peft_config=LoraConfig(r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05,
                                                 target_modules="all-linear", task_type="CAUSAL_LM"))
-    # In the base model the <|im_start|>/<|im_end|> embedding rows were never trained: they are identical to dozens of
-    # other unused rows, and the output layer shares them (tied weights), so <|im_end|> ties with those rows, can never win
-    # a greedy decode, and the model never stops. LoRA cannot change that, so we also train these two rows (and only them).
+    # In the base model the <|im_start|>/<|im_end|> embedding rows were never trained: they are near-copies (cosine > 0.995)
+    # of ~3,000 unused or rare rows (src/check_im_end.py), and the output layer shares them (tied weights), so <|im_end|>
+    # cannot stand out from those rows, almost never wins a greedy decode, and the model does not stop.
+    # LoRA cannot change that, so we also train these two rows (and only them).
     emb = trainer.model.get_input_embeddings().weight
     assert emb is trainer.model.get_output_embeddings().weight, "expected tied input/output embeddings"
     rows = torch.zeros(emb.shape[0], 1, device=emb.device)
